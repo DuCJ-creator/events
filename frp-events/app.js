@@ -32,6 +32,42 @@ function rawUrl(github, path) {
   return `https://raw.githubusercontent.com/${github.owner}/${github.repo}/${github.branch}/${encodePath(path)}`;
 }
 
+function repositoryKey(github) {
+  return `${github.owner}/${github.repo}@${github.branch}`;
+}
+
+function githubFolderFromUrl(value) {
+  try {
+    const url = new URL(value);
+    const parts = url.pathname.split("/").filter(Boolean);
+    if (url.hostname !== "github.com" || parts[2] !== "tree" || parts.length < 5) return null;
+    return {
+      owner: parts[0],
+      repo: parts[1],
+      branch: parts[3],
+      path: decodeURIComponent(parts.slice(4).join("/"))
+    };
+  } catch {
+    return null;
+  }
+}
+
+function normalizeMediaSource(folder, defaultGithub, mediaLibraries = {}) {
+  const configuredSource = typeof folder === "string" && folder.startsWith("@")
+    ? mediaLibraries[folder.slice(1)]
+    : folder;
+  if (!configuredSource) return null;
+  if (typeof configuredSource === "string") {
+    return githubFolderFromUrl(configuredSource) ?? { ...defaultGithub, path: configuredSource };
+  }
+  return {
+    owner: configuredSource.owner ?? defaultGithub.owner,
+    repo: configuredSource.repo ?? defaultGithub.repo,
+    branch: configuredSource.branch ?? defaultGithub.branch,
+    path: configuredSource.path
+  };
+}
+
 async function loadRepositoryTree(github) {
   const cacheKey = `frp-events-tree:${github.owner}/${github.repo}@${github.branch}`;
   try {
@@ -68,17 +104,27 @@ async function loadRepositoryTree(github) {
   return files;
 }
 
-function mediaForEvent(event, github, tree) {
-  const repositoryMedia = tree
-    .filter((file) => file.size > 100)
-    .filter((file) => event.mediaFolders.some((folder) => file.path.startsWith(`${folder}/`)))
-    .filter((file) => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...DOCUMENT_EXTENSIONS].includes(extensionOf(file.path)))
-    .map((file) => ({
-      type: IMAGE_EXTENSIONS.includes(extensionOf(file.path)) ? "image" : VIDEO_EXTENSIONS.includes(extensionOf(file.path)) ? "video" : "document",
-      title: readableName(file.path),
-      url: rawUrl(github, file.path),
-      sourcePath: file.path
-    }));
+function mediaForEvent(event, github, repositoryTrees, mediaLibraries) {
+  const seenUrls = new Set();
+  const repositoryMedia = event.mediaFolders.flatMap((folder) => {
+    const source = normalizeMediaSource(folder, github, mediaLibraries);
+    if (!source?.path) return [];
+    const tree = repositoryTrees.get(repositoryKey(source)) ?? [];
+    return tree
+      .filter((file) => file.size > 100)
+      .filter((file) => file.path.startsWith(`${source.path}/`))
+      .filter((file) => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...DOCUMENT_EXTENSIONS].includes(extensionOf(file.path)))
+      .map((file) => ({
+        type: IMAGE_EXTENSIONS.includes(extensionOf(file.path)) ? "image" : VIDEO_EXTENSIONS.includes(extensionOf(file.path)) ? "video" : "document",
+        title: readableName(file.path),
+        url: rawUrl(source, file.path),
+        sourcePath: file.path
+      }));
+  }).filter((item) => {
+    if (seenUrls.has(item.url)) return false;
+    seenUrls.add(item.url);
+    return true;
+  });
 
   const youtubeMedia = event.youtubeUrls.map((url) => {
     const id = youtubeId(url);
@@ -232,22 +278,38 @@ async function initialize() {
       renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + (event.key === "ArrowRight" ? 1 : -1));
     });
 
-    try {
-      const tree = await loadRepositoryTree(config.github);
-      config.events.forEach((event) => {
-        const media = mediaForEvent(event, config.github, tree);
-        mediaMap.set(event.id, media);
-        const panel = root.querySelector(`[data-media-panel="${event.id}"]`);
-        panel.innerHTML = mediaPanelMarkup(event, media);
-        panel.setAttribute("aria-busy", "false");
+    const repositories = new Map();
+    repositories.set(repositoryKey(config.github), config.github);
+    config.events.forEach((event) => {
+      event.mediaFolders.forEach((folder) => {
+        const source = normalizeMediaSource(folder, config.github, config.mediaLibraries);
+        if (!source?.path) return;
+        repositories.set(repositoryKey(source), source);
       });
-    } catch {
-      root.querySelectorAll("[data-media-panel]").forEach((panel) => {
-        const eventConfig = config.events.find((event) => event.id === panel.dataset.mediaPanel);
-        panel.innerHTML = mediaPanelMarkup(eventConfig, [], "error");
-        panel.setAttribute("aria-busy", "false");
-      });
-    }
+    });
+
+    const repositoryTrees = new Map();
+    const unavailableRepositories = new Set();
+    await Promise.all([...repositories.entries()].map(async ([key, repository]) => {
+      try {
+        repositoryTrees.set(key, await loadRepositoryTree(repository));
+      } catch {
+        unavailableRepositories.add(key);
+      }
+    }));
+
+    config.events.forEach((event) => {
+      const eventRepositoryKeys = event.mediaFolders
+        .map((folder) => normalizeMediaSource(folder, config.github, config.mediaLibraries))
+        .filter((source) => source?.path)
+        .map(repositoryKey);
+      const media = mediaForEvent(event, config.github, repositoryTrees, config.mediaLibraries);
+      const sourceUnavailable = eventRepositoryKeys.some((key) => unavailableRepositories.has(key));
+      mediaMap.set(event.id, media);
+      const panel = root.querySelector(`[data-media-panel="${event.id}"]`);
+      panel.innerHTML = mediaPanelMarkup(event, media, sourceUnavailable && media.length === 0 ? "error" : "ready");
+      panel.setAttribute("aria-busy", "false");
+    });
   } catch (error) {
     root.setAttribute("aria-busy", "false");
     root.innerHTML = `<div class="error-state" role="alert"><div><strong>活動節目單暫時無法載入。</strong><br />請確認網站檔案已完整上傳，再重新整理頁面。</div></div>`;
