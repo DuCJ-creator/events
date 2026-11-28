@@ -15,7 +15,7 @@
         { "label": "活動內容網頁", "url": "https://ducj-creator.github.io/events/culturem/" },
         { "label": "開啟活動背板", "url": "https://ducj-creator.github.io/events/culturem/reading.html", "secondary": true }
       ],
-      "mediaFolders": ["media/recitation", "culturem/recitation-media"],
+      "mediaFolders": ["frp-events/media/recitation"],
       "youtubeUrls": []
     },
     {
@@ -27,7 +27,7 @@
       "links": [
         { "label": "開啟活動背板", "url": "https://ducj-creator.github.io/events/culturem/speech.html" }
       ],
-      "mediaFolders": ["media/speech", "culturem/speech-media"],
+      "mediaFolders": ["frp-events/media/speech"],
       "youtubeUrls": []
     },
     {
@@ -61,9 +61,12 @@
       "titleEn": "Competition Preparation",
       "description": "把大目標拆成每日可完成的練習：發音、架構、台風、計時與模擬問答，記錄上場前每一步扎實的累積。",
       "links": [
-        { "label": "進入備戰練習", "url": "https://ducj-creator.github.io/events/speaking/115c.html" }
+        { "label": "115比賽備戰指南", "url": "https://ducj-creator.github.io/events/115ect.html" },
+        { "label": "英文作文比賽備戰", "url": "https://ducj-creator.github.io/events/shengw.html" },
+        { "label": "英文單字比賽備戰", "url": "https://ducj-creator.github.io/vocabcontest.html" },
+        { "label": "英文單字演講備戰", "url": "https://ducj-creator.github.io/events/speaking/115c.html" }
       ],
-      "mediaFolders": ["media/preparation", "speaking/images"],
+      "mediaFolders": ["media/preparation"],
       "youtubeUrls": []
     },
     {
@@ -72,7 +75,12 @@
       "titleZh": "雙語體驗課程",
       "titleEn": "Bi-Lingual Experience Courses",
       "description": "專為其他學校到訪忠信時規劃的雙語體驗課程。透過主題任務、校園探索與互動實作，讓來訪師生在真實情境中使用英語、認識忠信，也帶走一段共同學習的回憶。",
-      "links": [],
+      "links": [
+         { "label": "竹仁國小(115)", "url": "https://ducj-creator.github.io/events/syty/chujen.html" },
+         { "label": "職業試探", "url": "https://ducj-creator.github.io/events/zhitan.html" },
+         { "label": "山崎國小", "url": "https://ducj-creator.github.io/events/shanchi.html" }
+        
+      ],
       "mediaFolders": ["media/experience", "media/experience-courses", "experience-courses/media"],
       "youtubeUrls": []
     }
