@@ -52,7 +52,7 @@
         { "label": "查看 PBL 課程實例", "url": "https://ducj-creator.github.io/events/pbl/story/oats.html" }
       ],
       "mediaFolders": ["frp-events/media/pbl", "pbl/media"],
-      "youtubeUrls": []
+      "youtubeUrls":["https://youtube.com/shorts/fSWWu8Z66hQ?si=7Uflsaf5INmFdYW9"]
     },
     {
       "id": "preparation",
@@ -67,7 +67,7 @@
         { "label": "英文單字演講備戰", "url": "https://ducj-creator.github.io/events/speaking/115c.html" }
       ],
       "mediaFolders": ["frp-events/media/preparation"],
-      "youtubeUrls": []
+      "youtubeUrls": ["https://youtube.com/shorts/Nf4oqEk7_FM?si=FQKVcyTtM1cs2qFj"]
     },
     {
       "id": "experience",
