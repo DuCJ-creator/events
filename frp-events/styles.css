@@ -107,6 +107,17 @@ button { font: inherit; }
 .carousel-count strong { color: var(--ink); font-size: 14px; }
 .carousel-progress { height: 2px; overflow: hidden; background: var(--mist); }
 .carousel-progress span { display: block; height: 100%; background: var(--accent); transition: width .32s cubic-bezier(.2,.7,.2,1); }
+.carousel-groups { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.carousel-groups-label { display: block; margin-bottom: 10px; color: var(--muted); font: 500 10px var(--utility); letter-spacing: .09em; text-transform: uppercase; }
+.carousel-group-options { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-gutter: stable; }
+.carousel-group { display: inline-flex; flex: 0 0 auto; min-height: 46px; align-items: center; gap: 14px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); background: transparent; font-weight: 800; cursor: pointer; transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease; }
+.carousel-group-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.carousel-group small { min-width: 26px; padding-left: 10px; border-left: 1px solid currentColor; color: var(--muted); font: 600 10px var(--utility); }
+.carousel-group:hover { border-color: var(--ink); transform: translateY(-2px); }
+.carousel-group:active { transform: translateY(0); }
+.carousel-group:has(.carousel-group-input:focus-visible) { outline: 3px solid var(--spotlight); outline-offset: 3px; }
+.carousel-group:has(.carousel-group-input:checked) { border-color: var(--ink); color: var(--white); background: var(--ink); }
+.carousel-group:has(.carousel-group-input:checked) small { color: var(--spotlight); }
 .media-placeholder { display: grid; place-items: center; min-height: 280px; padding: 36px; border: 1px dashed var(--muted); color: var(--muted); background: rgba(255,255,255,.35); text-align: center; }
 .media-placeholder p { max-width: 430px; margin: 0; }
 .media-loading { display: grid; aspect-ratio: 16/10; place-content: center; justify-items: center; gap: 16px; margin-bottom: 62px; border: 1px solid var(--mist); color: var(--muted); background: rgba(255,255,255,.42); font: 600 12px var(--utility); letter-spacing: .04em; }
@@ -164,6 +175,8 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
   .carousel-footer { grid-template-columns: 1fr; gap: 12px; }
   .carousel-progress { grid-row: 1; }
   .carousel-controls { justify-content: space-between; }
+  .carousel-groups { margin-top: 18px; }
+  .carousel-group-options { margin-right: -18px; padding-right: 18px; }
   .event-links { display: grid; }
   .event-action { width: 100%; }
   footer { flex-direction: column; }

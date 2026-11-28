@@ -53,18 +53,25 @@ function githubFolderFromUrl(value) {
 }
 
 function normalizeMediaSource(folder, defaultGithub, mediaLibraries = {}) {
-  const configuredSource = typeof folder === "string" && folder.startsWith("@")
-    ? mediaLibraries[folder.slice(1)]
+  const libraryId = typeof folder === "string" && folder.startsWith("@") ? folder.slice(1) : null;
+  const configuredSource = libraryId
+    ? mediaLibraries[libraryId]
     : folder;
   if (!configuredSource) return null;
   if (typeof configuredSource === "string") {
-    return githubFolderFromUrl(configuredSource) ?? { ...defaultGithub, path: configuredSource };
+    const source = githubFolderFromUrl(configuredSource) ?? { ...defaultGithub, path: configuredSource };
+    return { ...source, label: libraryId ?? readableName(source.path) };
+  }
+  if (configuredSource.url) {
+    const source = githubFolderFromUrl(configuredSource.url);
+    return source ? { ...source, label: configuredSource.label ?? libraryId ?? readableName(source.path) } : null;
   }
   return {
     owner: configuredSource.owner ?? defaultGithub.owner,
     repo: configuredSource.repo ?? defaultGithub.repo,
     branch: configuredSource.branch ?? defaultGithub.branch,
-    path: configuredSource.path
+    path: configuredSource.path,
+    label: configuredSource.label ?? libraryId ?? readableName(configuredSource.path ?? "media")
   };
 }
 
@@ -118,7 +125,9 @@ function mediaForEvent(event, github, repositoryTrees, mediaLibraries) {
         type: IMAGE_EXTENSIONS.includes(extensionOf(file.path)) ? "image" : VIDEO_EXTENSIONS.includes(extensionOf(file.path)) ? "video" : "document",
         title: readableName(file.path),
         url: rawUrl(source, file.path),
-        sourcePath: file.path
+        sourcePath: file.path,
+        groupId: `${repositoryKey(source)}:${source.path}`,
+        groupLabel: source.label
       }));
   }).filter((item) => {
     if (seenUrls.has(item.url)) return false;
@@ -128,7 +137,15 @@ function mediaForEvent(event, github, repositoryTrees, mediaLibraries) {
 
   const youtubeMedia = event.youtubeUrls.map((url) => {
     const id = youtubeId(url);
-    return id ? { type: "youtube", title: "YouTube 活動影片", url, id, thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` } : null;
+    return id ? {
+      type: "youtube",
+      title: "YouTube 活動影片",
+      url,
+      id,
+      thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+      groupId: `${event.id}:youtube`,
+      groupLabel: "活動影片"
+    } : null;
   }).filter(Boolean);
 
   return [...youtubeMedia, ...repositoryMedia];
@@ -193,37 +210,61 @@ function carouselDisplayTitle(item, index) {
   return item.title;
 }
 
+function mediaGroups(media) {
+  const groups = new Map();
+  media.forEach((item) => {
+    if (!groups.has(item.groupId)) groups.set(item.groupId, { id: item.groupId, label: item.groupLabel, count: 0 });
+    groups.get(item.groupId).count += 1;
+  });
+  return [...groups.values()];
+}
+
 function carouselMarkup(event, media) {
-  const item = media[0];
-  const disabled = media.length < 2 ? " disabled" : "";
+  const groups = mediaGroups(media);
+  const activeGroup = groups[0];
+  const activeMedia = media.filter((item) => item.groupId === activeGroup.id);
+  const item = activeMedia[0];
+  const itemIndex = media.indexOf(item);
+  const disabled = activeMedia.length < 2 ? " disabled" : "";
+  const groupOptions = groups.length > 1 ? `
+      <div class="carousel-groups" role="group" aria-label="${event.titleZh}活動選項">
+        <span class="carousel-groups-label">Choose event / 選擇活動</span>
+        <div class="carousel-group-options">
+          ${groups.map((group, index) => `<label class="carousel-group" data-carousel-group="${group.id}"><input class="carousel-group-input" type="radio" name="${event.id}-media-group"${index === 0 ? " checked" : ""} /><span>${group.label}</span><small>${String(group.count).padStart(2, "0")}</small></label>`).join("")}
+        </div>
+      </div>` : "";
   return `
-    <div class="media-carousel" data-event="${event.id}" data-index="0" aria-roledescription="carousel" aria-label="${event.titleZh}圖片集">
-      <button class="carousel-stage" type="button" data-carousel-open data-media-index="0" aria-label="放大查看 ${item.title}">
+    <div class="media-carousel" data-event="${event.id}" data-group="${activeGroup.id}" data-index="0" aria-roledescription="carousel" aria-label="${event.titleZh}圖片集">
+      <button class="carousel-stage" type="button" data-carousel-open data-media-index="${itemIndex}" aria-label="放大查看 ${item.title}">
         <span class="carousel-visual">${mediaVisualMarkup(item)}</span>
         <span class="carousel-caption"><strong>${carouselDisplayTitle(item, 0)}</strong><span>View <span aria-hidden="true">↗</span></span></span>
       </button>
       <div class="carousel-footer">
         <div class="carousel-controls">
           <button class="carousel-control" type="button" data-carousel-direction="-1" aria-label="上一張"${disabled}><span aria-hidden="true">←</span></button>
-          <span class="carousel-count" aria-live="polite"><strong>01</strong> / ${String(media.length).padStart(2, "0")}</span>
+          <span class="carousel-count" aria-live="polite"><strong>01</strong> / <span>${String(activeMedia.length).padStart(2, "0")}</span></span>
           <button class="carousel-control" type="button" data-carousel-direction="1" aria-label="下一張"${disabled}><span aria-hidden="true">→</span></button>
         </div>
         <div class="carousel-progress" aria-hidden="true"><span style="width:${100 / media.length}%"></span></div>
       </div>
+      ${groupOptions}
     </div>`;
 }
 
 function renderCarouselSlide(carousel, media, requestedIndex) {
-  const index = (requestedIndex + media.length) % media.length;
-  const item = media[index];
+  const activeMedia = media.filter((item) => item.groupId === carousel.dataset.group);
+  const index = (requestedIndex + activeMedia.length) % activeMedia.length;
+  const item = activeMedia[index];
   carousel.dataset.index = String(index);
   const stage = carousel.querySelector(".carousel-stage");
-  stage.dataset.mediaIndex = String(index);
+  stage.dataset.mediaIndex = String(media.indexOf(item));
   stage.setAttribute("aria-label", `放大查看 ${item.title}`);
   carousel.querySelector(".carousel-visual").innerHTML = mediaVisualMarkup(item);
   carousel.querySelector(".carousel-caption strong").textContent = carouselDisplayTitle(item, index);
   carousel.querySelector(".carousel-count strong").textContent = String(index + 1).padStart(2, "0");
-  carousel.querySelector(".carousel-progress span").style.width = `${((index + 1) / media.length) * 100}%`;
+  carousel.querySelector(".carousel-count > span").textContent = String(activeMedia.length).padStart(2, "0");
+  carousel.querySelector(".carousel-progress span").style.width = `${((index + 1) / activeMedia.length) * 100}%`;
+  carousel.querySelectorAll("[data-carousel-direction]").forEach((control) => { control.disabled = activeMedia.length < 2; });
 }
 
 function openMedia(item, eventTitle, trigger) {
@@ -253,6 +294,15 @@ async function initialize() {
     root.setAttribute("aria-busy", "false");
 
     root.addEventListener("click", (event) => {
+      const groupControl = event.target.closest("[data-carousel-group]");
+      if (groupControl) {
+        const carousel = groupControl.closest(".media-carousel");
+        carousel.dataset.group = groupControl.dataset.carouselGroup;
+        groupControl.querySelector("input").checked = true;
+        renderCarouselSlide(carousel, mediaMap.get(carousel.dataset.event), 0);
+        return;
+      }
+
       const control = event.target.closest("[data-carousel-direction]");
       if (control) {
         const carousel = control.closest(".media-carousel");
@@ -270,6 +320,20 @@ async function initialize() {
     });
 
     root.addEventListener("keydown", (event) => {
+      const groupInput = event.target.closest(".carousel-group-input");
+      if (groupInput && [" ", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+        const options = [...groupInput.closest(".carousel-group-options").querySelectorAll(".carousel-group-input")];
+        const currentIndex = options.indexOf(groupInput);
+        const direction = ["ArrowLeft", "ArrowUp"].includes(event.key) ? -1 : 1;
+        const nextInput = [" ", "Enter"].includes(event.key)
+          ? groupInput
+          : options[(currentIndex + direction + options.length) % options.length];
+        nextInput.focus();
+        nextInput.click();
+        return;
+      }
+
       const stage = event.target.closest("[data-carousel-open]");
       if (!stage || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
       event.preventDefault();
