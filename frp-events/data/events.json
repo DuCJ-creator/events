@@ -5,7 +5,10 @@
     "branch": "main"
   },
   "mediaLibraries": {
-    "oaty": "https://github.com/DuCJ-creator/gaoyou-FRP/tree/main/images/stories/oaty"
+    "oaty": {
+      "label": "OATS PBL 專題課程",
+      "url": "https://github.com/DuCJ-creator/gaoyou-FRP/tree/main/images/stories/oaty"
+    }
   },
   "events": [
     {
@@ -60,12 +63,16 @@
         }
       ],
       "mediaFolders": [
-        "frp-events/media/debate",
-        "debate-media"
+        {
+          "label": "英文演講與辯論",
+          "path": "frp-events/media/debate"
+        },
+        {
+          "label": "辯論活動紀錄",
+          "path": "debate-media"
+        }
       ],
-      "youtubeUrls": [
-        "https://youtube.com/shorts/ek8zdk4Xuyo?si=HZVtYMqExsrautMi"
-      ]
+      "youtubeUrls": []
     },
     {
       "id": "pbl",
@@ -80,7 +87,10 @@
         }
       ],
       "mediaFolders": [
-        "frp-events/media/pbl",
+        {
+          "label": "PBL 活動紀錄",
+          "path": "frp-events/media/pbl"
+        },
         "@oaty"
       ],
       "youtubeUrls": [
@@ -112,7 +122,10 @@
         }
       ],
       "mediaFolders": [
-        "frp-events/media/preparation"
+        {
+          "label": "比賽備戰紀錄",
+          "path": "frp-events/media/preparation"
+        }
       ],
       "youtubeUrls": [
         "https://youtube.com/shorts/Nf4oqEk7_FM?si=FQKVcyTtM1cs2qFj"
