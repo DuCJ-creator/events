@@ -109,6 +109,8 @@ button { font: inherit; }
 .carousel-progress span { display: block; height: 100%; background: var(--accent); transition: width .32s cubic-bezier(.2,.7,.2,1); }
 .media-placeholder { display: grid; place-items: center; min-height: 280px; padding: 36px; border: 1px dashed var(--muted); color: var(--muted); background: rgba(255,255,255,.35); text-align: center; }
 .media-placeholder p { max-width: 430px; margin: 0; }
+.media-loading { display: grid; aspect-ratio: 16/10; place-content: center; justify-items: center; gap: 16px; margin-bottom: 62px; border: 1px solid var(--mist); color: var(--muted); background: rgba(255,255,255,.42); font: 600 12px var(--utility); letter-spacing: .04em; }
+.media-loading-dot { width: 18px; aspect-ratio: 1; border: 3px solid var(--mist); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
 
 .about-section { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(36px, 10vw, 150px); padding: clamp(70px, 11vw, 150px) clamp(24px, 8vw, 120px); color: var(--white); background: var(--ink); }
 .about-section h2 { margin: 0; color: var(--spotlight); font: 800 clamp(38px, 5.2vw, 74px)/1.05 var(--display); letter-spacing: -.045em; }
@@ -131,6 +133,7 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
 
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes pulse { to { transform: scale(1.35); opacity: .35; } }
+@keyframes spin { to { transform: rotate(1turn); } }
 
 @media (max-width: 840px) {
   .site-header { align-items: flex-start; }
@@ -156,6 +159,7 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
   .event-section { margin-left: 25px; }
   .event-section::before { left: -34px; width: 13px; border-width: 5px; }
   .carousel-stage { aspect-ratio: 4/3; }
+  .media-loading { aspect-ratio: 4/3; margin-bottom: 104px; }
   .carousel-caption { min-height: 58px; padding: 12px 14px; }
   .carousel-footer { grid-template-columns: 1fr; gap: 12px; }
   .carousel-progress { grid-row: 1; }

@@ -2,6 +2,8 @@ const CONFIG_URL = "data/events.json";
 const IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"];
 const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov"];
 const DOCUMENT_EXTENSIONS = [".pdf"];
+const TREE_CACHE_TTL = 60_000;
+const TREE_REQUEST_TIMEOUT = 12_000;
 
 const root = document.querySelector("#events-root");
 const dialog = document.querySelector("#media-dialog");
@@ -31,15 +33,39 @@ function rawUrl(github, path) {
 }
 
 async function loadRepositoryTree(github) {
-  const response = await fetch(`https://api.github.com/repos/${github.owner}/${github.repo}/git/trees/${github.branch}?recursive=1`, {
-    headers: { Accept: "application/vnd.github+json" },
-    cache: "no-store"
-  });
+  const cacheKey = `frp-events-tree:${github.owner}/${github.repo}@${github.branch}`;
+  try {
+    const cached = JSON.parse(localStorage.getItem(cacheKey));
+    if (cached && Date.now() - cached.savedAt < TREE_CACHE_TTL && Array.isArray(cached.files)) {
+      return cached.files;
+    }
+  } catch {
+    // Storage can be unavailable in private browsing; the network path still works.
+  }
+
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), TREE_REQUEST_TIMEOUT);
+  let response;
+  try {
+    response = await fetch(`https://api.github.com/repos/${github.owner}/${github.repo}/git/trees/${github.branch}?recursive=1`, {
+      headers: { Accept: "application/vnd.github+json" },
+      cache: "no-store",
+      signal: controller.signal
+    });
+  } finally {
+    window.clearTimeout(timeout);
+  }
   if (!response.ok) throw new Error(`GitHub API ${response.status}`);
   const data = await response.json();
-  return data.tree
+  const files = data.tree
     .filter((item) => item.type === "blob")
     .map((item) => ({ path: item.path, size: item.size ?? 0 }));
+  try {
+    localStorage.setItem(cacheKey, JSON.stringify({ savedAt: Date.now(), files }));
+  } catch {
+    // A cache write failure should never block the gallery.
+  }
+  return files;
 }
 
 function mediaForEvent(event, github, tree) {
@@ -62,15 +88,36 @@ function mediaForEvent(event, github, tree) {
   return [...youtubeMedia, ...repositoryMedia];
 }
 
-function eventMarkup(event, media) {
-  const links = event.links.map((link) => `
-    <a class="event-action${link.secondary ? " secondary" : ""}" href="${link.url}" target="_blank" rel="noopener noreferrer">
-      ${link.label}<span aria-hidden="true">↗</span>
-    </a>`).join("");
+function mediaPanelMarkup(event, media, state = "ready") {
+  if (state === "loading") {
+    return `
+      <div class="media-status"><span>Gallery / Resources</span><span>Loading media</span></div>
+      <div class="media-loading" role="status">
+        <span class="media-loading-dot" aria-hidden="true"></span>
+        <span>正在準備活動照片…</span>
+      </div>`;
+  }
+
+  if (state === "error") {
+    return `
+      <div class="media-status"><span>Gallery / Resources</span><span>Temporarily unavailable</span></div>
+      <div class="media-placeholder"><p><strong>相簿目前無法同步</strong><br />活動內容仍可正常瀏覽，稍後重新整理即可再次載入照片。</p></div>`;
+  }
 
   const mediaMarkup = media.length
     ? carouselMarkup(event, media)
     : `<div class="media-placeholder"><p><strong>影像即將登場</strong><br />將圖片、PDF 或影片放進這項活動的 GitHub 素材資料夾，這裡便會自動顯示。</p></div>`;
+
+  return `
+    <div class="media-status"><span>Gallery / Resources</span><span>${media.length ? `${media.length} items` : "Awaiting media"}</span></div>
+    ${mediaMarkup}`;
+}
+
+function eventMarkup(event, media, mediaState = "ready") {
+  const links = event.links.map((link) => `
+    <a class="event-action${link.secondary ? " secondary" : ""}" href="${link.url}" target="_blank" rel="noopener noreferrer">
+      ${link.label}<span aria-hidden="true">↗</span>
+    </a>`).join("");
 
   return `
     <article class="event-section" id="${event.id}">
@@ -80,16 +127,15 @@ function eventMarkup(event, media) {
         <p>${event.description}</p>
         <div class="event-links">${links}</div>
       </div>
-      <div class="media-panel">
-        <div class="media-status"><span>Gallery / Resources</span><span>${media.length ? `${media.length} items` : "Awaiting media"}</span></div>
-        ${mediaMarkup}
+      <div class="media-panel" data-media-panel="${event.id}" aria-busy="${mediaState === "loading"}">
+        ${mediaPanelMarkup(event, media, mediaState)}
       </div>
     </article>`;
 }
 
 function mediaVisualMarkup(item) {
   const cover = item.type === "image" ? item.url : item.type === "youtube" ? item.thumbnail : null;
-  if (cover) return `<img class="carousel-image" src="${cover}" alt="" loading="lazy" decoding="async" />`;
+  if (cover) return `<img class="carousel-image" src="${cover}" alt="" loading="lazy" decoding="async" fetchpriority="low" />`;
   const label = item.type === "document" ? "PDF DOCUMENT" : "VIDEO RECORDING";
   return `<span class="carousel-file-card"><span>${label}</span><strong>${item.title}</strong></span>`;
 }
@@ -155,18 +201,10 @@ async function initialize() {
     const configResponse = await fetch(CONFIG_URL, { cache: "no-store" });
     if (!configResponse.ok) throw new Error("Unable to load event configuration");
     const config = await configResponse.json();
-    let tree = [];
-    let repositoryAvailable = true;
-    try { tree = await loadRepositoryTree(config.github); } catch { repositoryAvailable = false; }
-
     const mediaMap = new Map();
-    config.events.forEach((event) => mediaMap.set(event.id, mediaForEvent(event, config.github, tree)));
-    root.innerHTML = config.events.map((event) => eventMarkup(event, mediaMap.get(event.id))).join("");
+    config.events.forEach((event) => mediaMap.set(event.id, []));
+    root.innerHTML = config.events.map((event) => eventMarkup(event, [], "loading")).join("");
     root.setAttribute("aria-busy", "false");
-
-    if (!repositoryAvailable) {
-      root.insertAdjacentHTML("afterbegin", `<div class="error-state" role="status">活動頁面已載入，但目前無法同步 GitHub 圖片與文件。稍後重新整理即可再次嘗試。</div>`);
-    }
 
     root.addEventListener("click", (event) => {
       const control = event.target.closest("[data-carousel-direction]");
@@ -193,6 +231,23 @@ async function initialize() {
       const media = mediaMap.get(carousel.dataset.event);
       renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + (event.key === "ArrowRight" ? 1 : -1));
     });
+
+    try {
+      const tree = await loadRepositoryTree(config.github);
+      config.events.forEach((event) => {
+        const media = mediaForEvent(event, config.github, tree);
+        mediaMap.set(event.id, media);
+        const panel = root.querySelector(`[data-media-panel="${event.id}"]`);
+        panel.innerHTML = mediaPanelMarkup(event, media);
+        panel.setAttribute("aria-busy", "false");
+      });
+    } catch {
+      root.querySelectorAll("[data-media-panel]").forEach((panel) => {
+        const eventConfig = config.events.find((event) => event.id === panel.dataset.mediaPanel);
+        panel.innerHTML = mediaPanelMarkup(eventConfig, [], "error");
+        panel.setAttribute("aria-busy", "false");
+      });
+    }
   } catch (error) {
     root.setAttribute("aria-busy", "false");
     root.innerHTML = `<div class="error-state" role="alert"><div><strong>活動節目單暫時無法載入。</strong><br />請確認網站檔案已完整上傳，再重新整理頁面。</div></div>`;
