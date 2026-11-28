@@ -17,7 +17,7 @@ Display type uses Fraunces for an expressive programme-poster quality. Body copy
 
 ## Layout and signature
 
-The hero is an asymmetrical stage programme. A continuous sound-wave line passes through the event navigation and event sections, connecting recitation, speech, debate, PBL, and preparation as one learning journey. It is the sole decorative signature; surrounding surfaces stay restrained.
+The hero is an asymmetrical stage programme. A continuous sound-wave line passes through the event navigation and event sections, connecting recitation, speech, debate, PBL, competition preparation, and visiting-school experience courses as one learning journey. It is the sole decorative signature; surrounding surfaces stay restrained.
 
 ## Interaction
 

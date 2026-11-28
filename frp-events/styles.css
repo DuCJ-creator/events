@@ -72,7 +72,8 @@ button { font: inherit; }
 .event-section:nth-child(2) { --accent: var(--spotlight); }
 .event-section:nth-child(3) { --accent: var(--signal); }
 .event-section:nth-child(4) { --accent: #8fa9ff; }
-.event-section:nth-child(5) { --accent: #ff9b57; margin-bottom: 20px; }
+.event-section:nth-child(5) { --accent: #ff9b57; }
+.event-section:nth-child(6) { --accent: #c58cff; margin-bottom: 20px; }
 .event-section::before { content: ""; position: absolute; top: 9px; left: calc(clamp(-87px, -6vw, -30px)); width: 17px; aspect-ratio: 1; border: 7px solid var(--paper); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--ink); }
 .event-index { color: var(--accent); font: 600 13px var(--utility); letter-spacing: .08em; }
 .event-copy h2 { max-width: 560px; margin: 13px 0 18px; font: 800 clamp(38px, 5vw, 72px)/1.02 var(--display); letter-spacing: -.04em; }

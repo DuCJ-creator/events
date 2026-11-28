@@ -65,6 +65,16 @@
       ],
       "mediaFolders": ["media/preparation", "speaking/images"],
       "youtubeUrls": []
+    },
+    {
+      "id": "experience",
+      "index": "WELCOME / 06",
+      "titleZh": "雙語體驗課程",
+      "titleEn": "Bi-Lingual Experience Courses",
+      "description": "專為其他學校到訪忠信時規劃的雙語體驗課程。透過主題任務、校園探索與互動實作，讓來訪師生在真實情境中使用英語、認識忠信，也帶走一段共同學習的回憶。",
+      "links": [],
+      "mediaFolders": ["media/experience", "media/experience-courses", "experience-courses/media"],
+      "youtubeUrls": []
     }
   ]
 }

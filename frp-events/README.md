@@ -19,6 +19,7 @@
 - `media/debate/`：英文演講與辯論
 - `media/pbl/`：PBL 活動課程
 - `media/preparation/`：比賽備戰
+- `media/experience/`：雙語體驗課程
 
 支援 JPG、JPEG、PNG、WebP、GIF、AVIF、MP4、WebM、MOV 與 PDF。將檔案上傳到對應資料夾後，重新整理活動頁面即可看見。
 
