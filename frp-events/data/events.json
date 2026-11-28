@@ -39,7 +39,7 @@
       "links": [
         { "label": "進入活動網頁", "url": "https://ducj-creator.github.io/events/debate.html" }
       ],
-      "mediaFolders": ["media/debate", "debate-media"],
+      "mediaFolders": ["frp-events/media/debate", "debate-media"],
       "youtubeUrls": []
     },
     {
@@ -51,7 +51,7 @@
       "links": [
         { "label": "查看 PBL 課程實例", "url": "https://ducj-creator.github.io/events/pbl/story/oats.html" }
       ],
-      "mediaFolders": ["media/pbl", "pbl/media"],
+      "mediaFolders": ["frp-events/media/pbl", "pbl/media"],
       "youtubeUrls": []
     },
     {
@@ -66,7 +66,7 @@
         { "label": "英文單字比賽備戰", "url": "https://ducj-creator.github.io/vocabcontest.html" },
         { "label": "英文單字演講備戰", "url": "https://ducj-creator.github.io/events/speaking/115c.html" }
       ],
-      "mediaFolders": ["media/preparation"],
+      "mediaFolders": ["frp-events/media/preparation"],
       "youtubeUrls": []
     },
     {
@@ -81,7 +81,7 @@
          { "label": "山崎國小", "url": "https://ducj-creator.github.io/events/shanchi.html" }
         
       ],
-      "mediaFolders": ["media/experience", "media/experience-courses", "experience-courses/media"],
+      "mediaFolders": ["frp-events/media/experience"],
       "youtubeUrls": []
     }
   ]
