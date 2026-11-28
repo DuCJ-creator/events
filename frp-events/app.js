@@ -31,29 +31,27 @@ function rawUrl(github, path) {
 }
 
 async function loadRepositoryTree(github) {
-  const cacheKey = `frp-events-tree:${github.owner}/${github.repo}@${github.branch}`;
-  const cached = sessionStorage.getItem(cacheKey);
-  if (cached) return JSON.parse(cached);
-
   const response = await fetch(`https://api.github.com/repos/${github.owner}/${github.repo}/git/trees/${github.branch}?recursive=1`, {
-    headers: { Accept: "application/vnd.github+json" }
+    headers: { Accept: "application/vnd.github+json" },
+    cache: "no-store"
   });
   if (!response.ok) throw new Error(`GitHub API ${response.status}`);
   const data = await response.json();
-  const paths = data.tree.filter((item) => item.type === "blob").map((item) => item.path);
-  try { sessionStorage.setItem(cacheKey, JSON.stringify(paths)); } catch { /* Storage is optional. */ }
-  return paths;
+  return data.tree
+    .filter((item) => item.type === "blob")
+    .map((item) => ({ path: item.path, size: item.size ?? 0 }));
 }
 
 function mediaForEvent(event, github, tree) {
   const repositoryMedia = tree
-    .filter((path) => event.mediaFolders.some((folder) => path.startsWith(`${folder}/`)))
-    .filter((path) => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...DOCUMENT_EXTENSIONS].includes(extensionOf(path)))
-    .map((path) => ({
-      type: IMAGE_EXTENSIONS.includes(extensionOf(path)) ? "image" : VIDEO_EXTENSIONS.includes(extensionOf(path)) ? "video" : "document",
-      title: readableName(path),
-      url: rawUrl(github, path),
-      sourcePath: path
+    .filter((file) => file.size > 100)
+    .filter((file) => event.mediaFolders.some((folder) => file.path.startsWith(`${folder}/`)))
+    .filter((file) => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...DOCUMENT_EXTENSIONS].includes(extensionOf(file.path)))
+    .map((file) => ({
+      type: IMAGE_EXTENSIONS.includes(extensionOf(file.path)) ? "image" : VIDEO_EXTENSIONS.includes(extensionOf(file.path)) ? "video" : "document",
+      title: readableName(file.path),
+      url: rawUrl(github, file.path),
+      sourcePath: file.path
     }));
 
   const youtubeMedia = event.youtubeUrls.map((url) => {
@@ -71,7 +69,7 @@ function eventMarkup(event, media) {
     </a>`).join("");
 
   const mediaMarkup = media.length
-    ? media.slice(0, 9).map((item, index) => mediaCardMarkup(event, item, index)).join("")
+    ? carouselMarkup(event, media)
     : `<div class="media-placeholder"><p><strong>影像即將登場</strong><br />將圖片、PDF 或影片放進這項活動的 GitHub 素材資料夾，這裡便會自動顯示。</p></div>`;
 
   return `
@@ -84,22 +82,56 @@ function eventMarkup(event, media) {
       </div>
       <div class="media-panel">
         <div class="media-status"><span>Gallery / Resources</span><span>${media.length ? `${media.length} items` : "Awaiting media"}</span></div>
-        <div class="media-grid">${mediaMarkup}</div>
+        ${mediaMarkup}
       </div>
     </article>`;
 }
 
-function mediaCardMarkup(event, item, index) {
+function mediaVisualMarkup(item) {
   const cover = item.type === "image" ? item.url : item.type === "youtube" ? item.thumbnail : null;
-  const coverMarkup = cover
-    ? `<img src="${cover}" alt="" loading="lazy" decoding="async" />`
-    : `<div class="media-placeholder"><p>${item.type === "document" ? "PDF" : "VIDEO"}</p></div>`;
-  const icon = item.type === "youtube" || item.type === "video" ? "▶" : item.type === "document" ? "PDF" : "+";
+  if (cover) return `<img class="carousel-image" src="${cover}" alt="" loading="lazy" decoding="async" />`;
+  const label = item.type === "document" ? "PDF DOCUMENT" : "VIDEO RECORDING";
+  return `<span class="carousel-file-card"><span>${label}</span><strong>${item.title}</strong></span>`;
+}
+
+function carouselDisplayTitle(item, index) {
+  if (item.type === "image") return `Event Photo ${String(index + 1).padStart(2, "0")}`;
+  if (item.type === "youtube") return `YouTube Video ${String(index + 1).padStart(2, "0")}`;
+  if (item.type === "video") return `Event Video ${String(index + 1).padStart(2, "0")}`;
+  return item.title;
+}
+
+function carouselMarkup(event, media) {
+  const item = media[0];
+  const disabled = media.length < 2 ? " disabled" : "";
   return `
-    <button class="media-card" type="button" data-event="${event.id}" data-media-index="${index}" aria-label="預覽 ${item.title}">
-      ${coverMarkup}
-      <span class="media-label"><strong>${item.title}</strong><span aria-hidden="true">${icon}</span></span>
-    </button>`;
+    <div class="media-carousel" data-event="${event.id}" data-index="0" aria-roledescription="carousel" aria-label="${event.titleZh}圖片集">
+      <button class="carousel-stage" type="button" data-carousel-open data-media-index="0" aria-label="放大查看 ${item.title}">
+        <span class="carousel-visual">${mediaVisualMarkup(item)}</span>
+        <span class="carousel-caption"><strong>${carouselDisplayTitle(item, 0)}</strong><span>View <span aria-hidden="true">↗</span></span></span>
+      </button>
+      <div class="carousel-footer">
+        <div class="carousel-controls">
+          <button class="carousel-control" type="button" data-carousel-direction="-1" aria-label="上一張"${disabled}><span aria-hidden="true">←</span></button>
+          <span class="carousel-count" aria-live="polite"><strong>01</strong> / ${String(media.length).padStart(2, "0")}</span>
+          <button class="carousel-control" type="button" data-carousel-direction="1" aria-label="下一張"${disabled}><span aria-hidden="true">→</span></button>
+        </div>
+        <div class="carousel-progress" aria-hidden="true"><span style="width:${100 / media.length}%"></span></div>
+      </div>
+    </div>`;
+}
+
+function renderCarouselSlide(carousel, media, requestedIndex) {
+  const index = (requestedIndex + media.length) % media.length;
+  const item = media[index];
+  carousel.dataset.index = String(index);
+  const stage = carousel.querySelector(".carousel-stage");
+  stage.dataset.mediaIndex = String(index);
+  stage.setAttribute("aria-label", `放大查看 ${item.title}`);
+  carousel.querySelector(".carousel-visual").innerHTML = mediaVisualMarkup(item);
+  carousel.querySelector(".carousel-caption strong").textContent = carouselDisplayTitle(item, index);
+  carousel.querySelector(".carousel-count strong").textContent = String(index + 1).padStart(2, "0");
+  carousel.querySelector(".carousel-progress span").style.width = `${((index + 1) / media.length) * 100}%`;
 }
 
 function openMedia(item, eventTitle, trigger) {
@@ -120,7 +152,7 @@ function openMedia(item, eventTitle, trigger) {
 
 async function initialize() {
   try {
-    const configResponse = await fetch(CONFIG_URL);
+    const configResponse = await fetch(CONFIG_URL, { cache: "no-store" });
     if (!configResponse.ok) throw new Error("Unable to load event configuration");
     const config = await configResponse.json();
     let tree = [];
@@ -137,11 +169,29 @@ async function initialize() {
     }
 
     root.addEventListener("click", (event) => {
-      const card = event.target.closest(".media-card");
-      if (!card) return;
-      const eventConfig = config.events.find((item) => item.id === card.dataset.event);
-      const item = mediaMap.get(card.dataset.event)[Number(card.dataset.mediaIndex)];
-      openMedia(item, eventConfig.titleZh, card);
+      const control = event.target.closest("[data-carousel-direction]");
+      if (control) {
+        const carousel = control.closest(".media-carousel");
+        const media = mediaMap.get(carousel.dataset.event);
+        renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + Number(control.dataset.carouselDirection));
+        return;
+      }
+
+      const stage = event.target.closest("[data-carousel-open]");
+      if (!stage) return;
+      const carousel = stage.closest(".media-carousel");
+      const eventConfig = config.events.find((item) => item.id === carousel.dataset.event);
+      const item = mediaMap.get(carousel.dataset.event)[Number(stage.dataset.mediaIndex)];
+      openMedia(item, eventConfig.titleZh, stage);
+    });
+
+    root.addEventListener("keydown", (event) => {
+      const stage = event.target.closest("[data-carousel-open]");
+      if (!stage || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const carousel = stage.closest(".media-carousel");
+      const media = mediaMap.get(carousel.dataset.event);
+      renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + (event.key === "ArrowRight" ? 1 : -1));
     });
   } catch (error) {
     root.setAttribute("aria-busy", "false");
