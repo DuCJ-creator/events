@@ -5,6 +5,8 @@ const DOCUMENT_EXTENSIONS = [".pdf"];
 const TREE_CACHE_TTL = 60_000;
 const TREE_REQUEST_TIMEOUT = 12_000;
 const CAROUSEL_AUTOPLAY_DELAY = 5_000;
+const CAROUSEL_IMAGE_WIDTH = 1280;
+const DIALOG_IMAGE_WIDTH = 2200;
 
 const root = document.querySelector("#events-root");
 const dialog = document.querySelector("#media-dialog");
@@ -42,6 +44,16 @@ function isYoutubeShort(url) {
 
 function rawUrl(github, path) {
   return `https://raw.githubusercontent.com/${github.owner}/${github.repo}/${github.branch}/${encodePath(path)}`;
+}
+
+function optimizedImageUrl(url, width, quality) {
+  const optimized = new URL("https://wsrv.nl/");
+  optimized.searchParams.set("url", url);
+  optimized.searchParams.set("w", String(width));
+  optimized.searchParams.set("q", String(quality));
+  optimized.searchParams.set("output", "webp");
+  optimized.searchParams.set("default", "1");
+  return optimized.toString();
 }
 
 function repositoryKey(github) {
@@ -133,14 +145,20 @@ function mediaForEvent(event, github, repositoryTrees, mediaLibraries) {
       .filter((file) => file.size > 100)
       .filter((file) => file.path.startsWith(`${source.path}/`))
       .filter((file) => [...IMAGE_EXTENSIONS, ...VIDEO_EXTENSIONS, ...DOCUMENT_EXTENSIONS].includes(extensionOf(file.path)))
-      .map((file) => ({
-        type: IMAGE_EXTENSIONS.includes(extensionOf(file.path)) ? "image" : VIDEO_EXTENSIONS.includes(extensionOf(file.path)) ? "video" : "document",
-        title: readableName(file.path),
-        url: rawUrl(source, file.path),
-        sourcePath: file.path,
-        groupId: `${repositoryKey(source)}:${source.path}`,
-        groupLabel: source.label
-      }));
+      .map((file) => {
+        const type = IMAGE_EXTENSIONS.includes(extensionOf(file.path)) ? "image" : VIDEO_EXTENSIONS.includes(extensionOf(file.path)) ? "video" : "document";
+        const url = rawUrl(source, file.path);
+        return {
+          type,
+          title: readableName(file.path),
+          url,
+          previewUrl: type === "image" ? optimizedImageUrl(url, CAROUSEL_IMAGE_WIDTH, 76) : null,
+          dialogUrl: type === "image" ? optimizedImageUrl(url, DIALOG_IMAGE_WIDTH, 84) : null,
+          sourcePath: file.path,
+          groupId: `${repositoryKey(source)}:${source.path}`,
+          groupLabel: source.label
+        };
+      });
   }).filter((item) => {
     if (seenUrls.has(item.url)) return false;
     seenUrls.add(item.url);
@@ -210,11 +228,11 @@ function eventMarkup(event, media, mediaState = "ready") {
 }
 
 function mediaCover(item) {
-  return item.type === "image" ? item.url : item.type === "youtube" ? item.thumbnail : null;
+  return item.type === "image" ? item.previewUrl : item.type === "youtube" ? item.thumbnail : null;
 }
 
-function mediaVisualMarkup(item, ready = false) {
-  const cover = mediaCover(item);
+function mediaVisualMarkup(item, ready = false, loadedCover = null) {
+  const cover = loadedCover ?? mediaCover(item);
   if (cover) return `<img class="carousel-image${item.isPortrait ? " is-portrait" : ""}" src="${cover}" alt="" loading="${ready ? "eager" : "lazy"}" decoding="async" fetchpriority="${ready ? "high" : "low"}" />`;
   const label = item.type === "document" ? "PDF DOCUMENT" : "VIDEO RECORDING";
   return `<span class="carousel-file-card"><span>${label}</span><strong>${item.title}</strong></span>`;
@@ -224,9 +242,7 @@ function unavailableVisualMarkup() {
   return `<span class="carousel-file-card carousel-load-error"><span>IMAGE UNAVAILABLE</span><strong>照片暫時無法載入</strong></span>`;
 }
 
-function loadCover(item) {
-  const cover = mediaCover(item);
-  if (!cover) return Promise.resolve(true);
+function requestCover(cover) {
   if (coverRequests.has(cover)) return coverRequests.get(cover);
   const request = new Promise((resolve) => {
     const image = new Image();
@@ -249,6 +265,14 @@ function loadCover(item) {
   coverRequests.set(cover, request);
   request.then((loaded) => { if (!loaded) coverRequests.delete(cover); });
   return request;
+}
+
+async function loadCover(item) {
+  const cover = mediaCover(item);
+  if (!cover) return "non-image";
+  if (await requestCover(cover)) return cover;
+  if (item.type === "image" && item.url !== cover && await requestCover(item.url)) return item.url;
+  return null;
 }
 
 function carouselDisplayTitle(item, index) {
@@ -363,7 +387,7 @@ async function renderCarouselSlide(carousel, media, requestedIndex) {
   const visual = carousel.querySelector(".carousel-visual");
   visual.classList.add("is-loading");
   carousel.setAttribute("aria-busy", "true");
-  const loaded = await loadCover(item);
+  const loadedCover = await loadCover(item);
   if (carousel.dataset.loadRequest !== requestId) return false;
 
   carousel.dataset.index = String(index);
@@ -371,7 +395,7 @@ async function renderCarouselSlide(carousel, media, requestedIndex) {
   stage.classList.toggle("is-portrait", Boolean(item.isPortrait));
   stage.dataset.mediaIndex = String(media.indexOf(item));
   stage.setAttribute("aria-label", `放大查看 ${item.title}`);
-  visual.innerHTML = loaded ? mediaVisualMarkup(item, true) : unavailableVisualMarkup();
+  visual.innerHTML = loadedCover ? mediaVisualMarkup(item, true, loadedCover === "non-image" ? null : loadedCover) : unavailableVisualMarkup();
   visual.classList.remove("is-loading");
   carousel.setAttribute("aria-busy", "false");
   carousel.querySelector(".carousel-caption strong").textContent = carouselDisplayTitle(item, index);
@@ -381,7 +405,7 @@ async function renderCarouselSlide(carousel, media, requestedIndex) {
   carousel.querySelectorAll("[data-carousel-direction]").forEach((control) => { control.disabled = activeMedia.length < 2; });
   updateAutoplayControl(carousel, media);
   preloadFollowingSlide(carousel, media);
-  return loaded;
+  return Boolean(loadedCover);
 }
 
 function openMedia(item, eventTitle, trigger) {
@@ -389,7 +413,7 @@ function openMedia(item, eventTitle, trigger) {
   dialog.classList.toggle("is-portrait", Boolean(item.isPortrait));
   dialogTitle.textContent = `${eventTitle}｜${item.title}`;
   if (item.type === "image") {
-    dialogContent.innerHTML = `<img src="${item.url}" alt="${item.title}" />`;
+    dialogContent.innerHTML = `<img src="${item.dialogUrl ?? item.url}" alt="${item.title}" decoding="async" />`;
   } else if (item.type === "youtube") {
     dialogContent.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${item.id}?playsinline=1&rel=0" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   } else if (item.type === "video") {
