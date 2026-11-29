@@ -599,4 +599,12 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const heroVideo = document.querySelector("[data-hero-video]");
+heroVideo?.addEventListener("click", (event) => {
+  event.preventDefault();
+  const videoId = heroVideo.dataset.videoId;
+  const shell = heroVideo.closest(".hero-video-shell");
+  shell.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0" title="忠信 FRP 雙語活動影片" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+});
+
 initialize();

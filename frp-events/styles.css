@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --ink: #080847;
+  --ink: #000026;
   --paper: #f7f4eb;
   --flame: #ff770f;
   --mist: color-mix(in srgb, var(--ink) 12%, var(--paper));
@@ -51,7 +51,19 @@ button { font: inherit; }
 .primary-action, .event-action { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 16px; padding: 12px 22px; border: 2px solid var(--flame); border-radius: 999px; color: var(--ink); background: var(--flame); text-decoration: none; font-weight: 900; transition: transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s cubic-bezier(.2,.8,.2,1), background .32s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
 .primary-action:hover, .event-action:hover { transform: translateY(-3px); box-shadow: 0 10px 0 rgba(0,0,0,.18); }
 .primary-action:active, .event-action:active { transform: translateY(0); box-shadow: none; }
-.stage-note { position: relative; align-self: center; margin: 28px clamp(24px, 6vw, 80px) 28px 0; padding: 24px; color: var(--ink); background: var(--paper); box-shadow: 14px 14px 0 var(--flame); transform: rotate(1deg); animation: rise .8s .12s cubic-bezier(.2,.8,.2,1) both; }
+.hero-aside { position: relative; align-self: center; display: grid; gap: 14px; margin: 28px clamp(24px, 6vw, 80px) 28px 0; animation: rise .8s .12s cubic-bezier(.2,.8,.2,1) both; }
+.hero-video-shell { position: relative; overflow: hidden; background: var(--ink); box-shadow: 10px 10px 0 var(--flame); aspect-ratio: 16/9; }
+.hero-video { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; padding: 0; border: 0; color: var(--paper); background: var(--ink); text-align: left; text-decoration: none; cursor: pointer; }
+.hero-video img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.86) contrast(1.04) brightness(.82); transition: transform .4s cubic-bezier(.2,.8,.2,1), filter .4s ease; }
+.hero-video::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(247,244,235,.24); pointer-events: none; }
+.hero-video:hover img { transform: scale(1.025); filter: saturate(1) contrast(1.04) brightness(.9); }
+.hero-video-overlay { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 13px; padding: 13px 15px; background: linear-gradient(90deg, rgba(0,0,38,.96), rgba(0,0,38,.62)); }
+.hero-video-play { display: grid; flex: 0 0 auto; width: 42px; height: 42px; place-items: center; border-radius: 50%; color: var(--ink); background: var(--flame); font-size: 13px; }
+.hero-video-overlay span:last-child { display: grid; gap: 2px; }
+.hero-video-overlay small { color: var(--flame); font: 600 9px/1.2 var(--utility); letter-spacing: .12em; }
+.hero-video-overlay strong { font: 600 15px/1.2 var(--display); }
+.hero-video-shell iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--ink); }
+.stage-note { position: relative; padding: 20px 24px; color: var(--ink); background: var(--paper); box-shadow: 14px 14px 0 var(--flame); transform: rotate(1deg); }
 .stage-kicker, .stage-caption { font: 600 11px/1.4 var(--utility); letter-spacing: .12em; }
 .stage-note ol { list-style: none; margin: 18px 0; padding: 0; border-top: 2px solid var(--ink); }
 .stage-note li { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid rgba(0,0,38,.45); }
@@ -161,7 +173,8 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
   .site-header nav a:first-child { display: none; }
   .hero { grid-template-columns: 1fr; min-height: auto; }
   .hero-copy { padding-bottom: 34px; }
-  .stage-note { margin: 0 38px 58px; transform: none; }
+  .hero-aside { margin: 0 38px 58px; }
+  .stage-note { transform: none; }
   .stage-note ol { display: grid; grid-template-columns: repeat(3, 1fr); }
   .stage-note li { display: flex; flex-direction: column; gap: 3px; padding: 10px; border-right: 1px solid rgba(0,0,38,.28); }
   .stage-note li:nth-child(3n) { border-right: 0; }
@@ -181,7 +194,9 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
   .hero h1 { font-size: clamp(40px, 12.5vw, 58px); }
   .hero-en { margin-top: 18px; }
   .hero-intro { margin-block: 18px 22px; }
-  .stage-note { margin-inline: 20px; margin-bottom: 44px; padding: 20px; box-shadow: 8px 8px 0 var(--flame); }
+  .hero-aside { margin-inline: 20px; margin-bottom: 44px; }
+  .hero-video-shell { box-shadow: 8px 8px 0 var(--flame); }
+  .stage-note { padding: 20px; box-shadow: 8px 8px 0 var(--flame); }
   .stage-note ol { grid-template-columns: repeat(2, 1fr); }
   .stage-note li:nth-child(3n) { border-right: 1px solid rgba(0,0,38,.28); }
   .stage-note li:nth-child(2n) { border-right: 0; }
