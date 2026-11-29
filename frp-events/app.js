@@ -28,6 +28,14 @@ function youtubeId(url) {
   }
 }
 
+function isYoutubeShort(url) {
+  try {
+    return new URL(url).pathname.startsWith("/shorts/");
+  } catch {
+    return false;
+  }
+}
+
 function rawUrl(github, path) {
   return `https://raw.githubusercontent.com/${github.owner}/${github.repo}/${github.branch}/${encodePath(path)}`;
 }
@@ -139,6 +147,7 @@ function mediaForEvent(event, github, repositoryTrees, mediaLibraries) {
     const id = youtubeId(url);
     return id ? {
       type: "youtube",
+      isPortrait: isYoutubeShort(url),
       title: "YouTube 活動影片",
       url,
       id,
@@ -198,7 +207,7 @@ function eventMarkup(event, media, mediaState = "ready") {
 
 function mediaVisualMarkup(item) {
   const cover = item.type === "image" ? item.url : item.type === "youtube" ? item.thumbnail : null;
-  if (cover) return `<img class="carousel-image" src="${cover}" alt="" loading="lazy" decoding="async" fetchpriority="low" />`;
+  if (cover) return `<img class="carousel-image${item.isPortrait ? " is-portrait" : ""}" src="${cover}" alt="" loading="lazy" decoding="async" fetchpriority="low" />`;
   const label = item.type === "document" ? "PDF DOCUMENT" : "VIDEO RECORDING";
   return `<span class="carousel-file-card"><span>${label}</span><strong>${item.title}</strong></span>`;
 }
@@ -235,7 +244,7 @@ function carouselMarkup(event, media) {
       </div>` : "";
   return `
     <div class="media-carousel" data-event="${event.id}" data-group="${activeGroup.id}" data-index="0" aria-roledescription="carousel" aria-label="${event.titleZh}圖片集">
-      <button class="carousel-stage" type="button" data-carousel-open data-media-index="${itemIndex}" aria-label="放大查看 ${item.title}">
+      <button class="carousel-stage${item.isPortrait ? " is-portrait" : ""}" type="button" data-carousel-open data-media-index="${itemIndex}" aria-label="放大查看 ${item.title}">
         <span class="carousel-visual">${mediaVisualMarkup(item)}</span>
         <span class="carousel-caption"><strong>${carouselDisplayTitle(item, 0)}</strong><span>View <span aria-hidden="true">↗</span></span></span>
       </button>
@@ -257,6 +266,7 @@ function renderCarouselSlide(carousel, media, requestedIndex) {
   const item = activeMedia[index];
   carousel.dataset.index = String(index);
   const stage = carousel.querySelector(".carousel-stage");
+  stage.classList.toggle("is-portrait", Boolean(item.isPortrait));
   stage.dataset.mediaIndex = String(media.indexOf(item));
   stage.setAttribute("aria-label", `放大查看 ${item.title}`);
   carousel.querySelector(".carousel-visual").innerHTML = mediaVisualMarkup(item);
@@ -269,11 +279,12 @@ function renderCarouselSlide(carousel, media, requestedIndex) {
 
 function openMedia(item, eventTitle, trigger) {
   lastDialogTrigger = trigger;
+  dialog.classList.toggle("is-portrait", Boolean(item.isPortrait));
   dialogTitle.textContent = `${eventTitle}｜${item.title}`;
   if (item.type === "image") {
     dialogContent.innerHTML = `<img src="${item.url}" alt="${item.title}" />`;
   } else if (item.type === "youtube") {
-    dialogContent.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${item.id}" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    dialogContent.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${item.id}?playsinline=1&rel=0" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   } else if (item.type === "video") {
     dialogContent.innerHTML = `<video src="${item.url}" controls preload="metadata"><a href="${item.url}">下載影片</a></video>`;
   } else {
