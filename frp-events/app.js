@@ -233,7 +233,12 @@ function mediaCover(item) {
 
 function mediaVisualMarkup(item, ready = false, loadedCover = null) {
   const cover = loadedCover ?? mediaCover(item);
-  if (cover) return `<img class="carousel-image${item.isPortrait ? " is-portrait" : ""}" src="${cover}" alt="" loading="${ready ? "eager" : "lazy"}" decoding="async" fetchpriority="${ready ? "high" : "low"}" />`;
+  if (cover) {
+    const orientationClass = item.type === "image"
+      ? item.orientationKnown ? item.isPortraitImage ? " is-portrait-photo" : "" : " is-orientation-pending"
+      : item.isPortrait ? " is-portrait" : "";
+    return `<img class="carousel-image${orientationClass}" src="${cover}" alt="" loading="${ready ? "eager" : "lazy"}" decoding="async" fetchpriority="${ready ? "high" : "low"}" />`;
+  }
   const label = item.type === "document" ? "PDF DOCUMENT" : "VIDEO RECORDING";
   return `<span class="carousel-file-card"><span>${label}</span><strong>${item.title}</strong></span>`;
 }
@@ -251,7 +256,7 @@ function requestCover(cover) {
       if (settled) return;
       settled = true;
       window.clearTimeout(timeout);
-      resolve(loaded);
+      resolve({ loaded, width: image.naturalWidth, height: image.naturalHeight });
     };
     const timeout = window.setTimeout(() => finish(false), TREE_REQUEST_TIMEOUT);
     image.decoding = "async";
@@ -263,15 +268,21 @@ function requestCover(cover) {
     image.src = cover;
   });
   coverRequests.set(cover, request);
-  request.then((loaded) => { if (!loaded) coverRequests.delete(cover); });
+  request.then((result) => { if (!result.loaded) coverRequests.delete(cover); });
   return request;
 }
 
 async function loadCover(item) {
   const cover = mediaCover(item);
-  if (!cover) return "non-image";
-  if (await requestCover(cover)) return cover;
-  if (item.type === "image" && item.url !== cover && await requestCover(item.url)) return item.url;
+  if (!cover) return { url: null, isPortraitImage: false };
+  const primary = await requestCover(cover);
+  if (primary.loaded) {
+    return { url: cover, isPortraitImage: item.type === "image" && primary.height > primary.width };
+  }
+  if (item.type === "image" && item.url !== cover) {
+    const fallback = await requestCover(item.url);
+    if (fallback.loaded) return { url: item.url, isPortraitImage: fallback.height > fallback.width };
+  }
   return null;
 }
 
@@ -390,12 +401,18 @@ async function renderCarouselSlide(carousel, media, requestedIndex) {
   const loadedCover = await loadCover(item);
   if (carousel.dataset.loadRequest !== requestId) return false;
 
+  if (item.type === "image" && loadedCover) {
+    item.orientationKnown = true;
+    item.isPortraitImage = loadedCover.isPortraitImage;
+  }
+
   carousel.dataset.index = String(index);
   const stage = carousel.querySelector(".carousel-stage");
   stage.classList.toggle("is-portrait", Boolean(item.isPortrait));
+  stage.classList.toggle("is-portrait-photo", Boolean(item.isPortraitImage));
   stage.dataset.mediaIndex = String(media.indexOf(item));
   stage.setAttribute("aria-label", `放大查看 ${item.title}`);
-  visual.innerHTML = loadedCover ? mediaVisualMarkup(item, true, loadedCover === "non-image" ? null : loadedCover) : unavailableVisualMarkup();
+  visual.innerHTML = loadedCover ? mediaVisualMarkup(item, true, loadedCover.url) : unavailableVisualMarkup();
   visual.classList.remove("is-loading");
   carousel.setAttribute("aria-busy", "false");
   carousel.querySelector(".carousel-caption strong").textContent = carouselDisplayTitle(item, index);
@@ -411,6 +428,7 @@ async function renderCarouselSlide(carousel, media, requestedIndex) {
 function openMedia(item, eventTitle, trigger) {
   lastDialogTrigger = trigger;
   dialog.classList.toggle("is-portrait", Boolean(item.isPortrait));
+  dialog.classList.toggle("is-portrait-image", Boolean(item.isPortraitImage));
   dialogTitle.textContent = `${eventTitle}｜${item.title}`;
   if (item.type === "image") {
     dialogContent.innerHTML = `<img src="${item.dialogUrl ?? item.url}" alt="${item.title}" decoding="async" />`;

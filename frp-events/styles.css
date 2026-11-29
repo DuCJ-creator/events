@@ -99,10 +99,14 @@ button { font: inherit; }
 .carousel-stage::after { content: ""; position: absolute; inset: 0; border: 1px solid rgba(255,255,255,.12); pointer-events: none; }
 .carousel-visual { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
 .carousel-visual.is-loading::after { content: ""; position: absolute; z-index: 2; top: 0; left: 0; width: 32%; height: 3px; background: var(--flame); animation: load-sweep 1s ease-in-out infinite alternate; }
-.carousel-image { width: 100%; height: 100%; object-fit: cover; transition: transform .45s cubic-bezier(.2,.7,.2,1), filter .45s ease; }
+.carousel-image { width: 100%; height: 100%; object-fit: contain; object-position: center; background: var(--ink); transition: transform .45s cubic-bezier(.2,.7,.2,1), filter .45s ease; }
 .carousel-image.is-portrait { object-fit: cover; object-position: center; background: var(--ink); }
+.carousel-image.is-orientation-pending,
+.carousel-image.is-portrait-photo { object-fit: contain; object-position: center; background: var(--ink); }
 .carousel-stage:hover .carousel-image { transform: scale(1.025); filter: saturate(1.08); }
-.carousel-stage:hover .carousel-image.is-portrait { transform: scale(1.008); }
+.carousel-stage:hover .carousel-image.is-portrait,
+.carousel-stage:hover .carousel-image.is-orientation-pending,
+.carousel-stage:hover .carousel-image.is-portrait-photo { transform: scale(1.008); }
 .carousel-caption { position: absolute; inset: auto 0 0; display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 66px; padding: 15px 20px; background: linear-gradient(90deg, rgba(0,0,38,.96), rgba(0,0,38,.76)); backdrop-filter: blur(8px); }
 .carousel-caption strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
 .carousel-caption > span { flex: 0 0 auto; color: var(--flame); font: 600 11px var(--utility); letter-spacing: .08em; text-transform: uppercase; }
@@ -161,6 +165,9 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
 .media-dialog.is-portrait { width: min(calc(72dvh * .5625 + 32px), calc(100vw - 32px)); }
 .media-dialog.is-portrait .dialog-content { display: grid; place-items: center; padding: 16px; background: var(--ink); }
 .media-dialog.is-portrait .dialog-content iframe { width: min(100%, calc(72dvh * .5625)); max-height: 72dvh; margin: 0 auto; background: var(--ink); aspect-ratio: 9/16; }
+.media-dialog.is-portrait-image { width: min(820px, calc(100vw - 32px)); }
+.media-dialog.is-portrait-image .dialog-content { display: grid; place-items: center; padding: 16px; background: var(--ink); }
+.media-dialog.is-portrait-image .dialog-content img { width: auto; max-width: 100%; height: auto; max-height: 72dvh; aspect-ratio: auto; object-fit: contain; }
 .dialog-content .file-preview { display: grid; min-height: 320px; place-items: center; text-align: center; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
