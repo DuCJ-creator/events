@@ -8,6 +8,10 @@
     "oaty": {
       "label": "OATS PBL 專題課程",
       "url": "https://github.com/DuCJ-creator/gaoyou-FRP/tree/main/images/stories/oaty"
+    },
+    "underworldAnimals": {
+      "label": "Underworld Animals｜地底世界動物",
+      "url": "https://github.com/DuCJ-creator/gaoyou-FRP/tree/main/images/world/project1"
     }
   },
   "events": [
@@ -25,6 +29,11 @@
         {
           "label": "開啟活動背板",
           "url": "https://ducj-creator.github.io/events/culturem/reading.html",
+          "secondary": true
+        },
+        {
+          "label": "查看朗讀比賽篇目",
+          "url": "https://docs.google.com/document/d/15Y0_QwIiABwCdzE4tdNln28LKpd7hzJIEkdpVjj9Gqs/edit?tab=t.0#heading=h.xh2otgqebiwx",
           "secondary": true
         }
       ],
@@ -72,9 +81,7 @@
           "path": "debate-media"
         }
       ],
-      "youtubeUrls": [
-        "https://youtube.com/shorts/ek8zdk4Xuyo?si=fft5ouzDmpydI8bA"
-      ]
+      "youtubeUrls": []
     },
     {
       "id": "pbl",
@@ -93,7 +100,8 @@
           "label": "PBL 活動紀錄",
           "path": "frp-events/media/pbl"
         },
-        "@oaty"
+        "@oaty",
+        "@underworldAnimals"
       ],
       "youtubeUrls": [
         "https://youtube.com/shorts/fSWWu8Z66hQ?si=7Uflsaf5INmFdYW9"
