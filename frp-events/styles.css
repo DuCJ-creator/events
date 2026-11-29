@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --ink: #10105C;
+  --ink: #080847;
   --paper: #f7f4eb;
   --flame: #ff770f;
   --mist: color-mix(in srgb, var(--ink) 12%, var(--paper));
