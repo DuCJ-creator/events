@@ -13,6 +13,7 @@ const dialogContent = document.querySelector("#dialog-content");
 const closeDialogButton = document.querySelector(".dialog-close");
 let lastDialogTrigger = null;
 const carouselTimers = new WeakMap();
+const coverRequests = new Map();
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const extensionOf = (path) => path.slice(path.lastIndexOf(".")).toLowerCase();
@@ -208,11 +209,46 @@ function eventMarkup(event, media, mediaState = "ready") {
     </article>`;
 }
 
-function mediaVisualMarkup(item) {
-  const cover = item.type === "image" ? item.url : item.type === "youtube" ? item.thumbnail : null;
-  if (cover) return `<img class="carousel-image${item.isPortrait ? " is-portrait" : ""}" src="${cover}" alt="" loading="lazy" decoding="async" fetchpriority="low" />`;
+function mediaCover(item) {
+  return item.type === "image" ? item.url : item.type === "youtube" ? item.thumbnail : null;
+}
+
+function mediaVisualMarkup(item, ready = false) {
+  const cover = mediaCover(item);
+  if (cover) return `<img class="carousel-image${item.isPortrait ? " is-portrait" : ""}" src="${cover}" alt="" loading="${ready ? "eager" : "lazy"}" decoding="async" fetchpriority="${ready ? "high" : "low"}" />`;
   const label = item.type === "document" ? "PDF DOCUMENT" : "VIDEO RECORDING";
   return `<span class="carousel-file-card"><span>${label}</span><strong>${item.title}</strong></span>`;
+}
+
+function unavailableVisualMarkup() {
+  return `<span class="carousel-file-card carousel-load-error"><span>IMAGE UNAVAILABLE</span><strong>照片暫時無法載入</strong></span>`;
+}
+
+function loadCover(item) {
+  const cover = mediaCover(item);
+  if (!cover) return Promise.resolve(true);
+  if (coverRequests.has(cover)) return coverRequests.get(cover);
+  const request = new Promise((resolve) => {
+    const image = new Image();
+    let settled = false;
+    const finish = (loaded) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      resolve(loaded);
+    };
+    const timeout = window.setTimeout(() => finish(false), TREE_REQUEST_TIMEOUT);
+    image.decoding = "async";
+    image.onload = async () => {
+      try { await image.decode(); } catch { /* The decoded image can still be displayed. */ }
+      finish(true);
+    };
+    image.onerror = () => finish(false);
+    image.src = cover;
+  });
+  coverRequests.set(cover, request);
+  request.then((loaded) => { if (!loaded) coverRequests.delete(cover); });
+  return request;
 }
 
 function carouselDisplayTitle(item, index) {
@@ -297,8 +333,8 @@ function scheduleCarousel(carousel, media) {
   clearCarouselTimer(carousel);
   updateAutoplayControl(carousel, media);
   if (!carouselCanAutoplay(carousel, media)) return;
-  carouselTimers.set(carousel, window.setTimeout(() => {
-    renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + 1);
+  carouselTimers.set(carousel, window.setTimeout(async () => {
+    await renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + 1);
     scheduleCarousel(carousel, media);
   }, CAROUSEL_AUTOPLAY_DELAY));
 }
@@ -307,25 +343,45 @@ function initializeCarouselAutoplay(carousel, media) {
   carousel.dataset.userPaused = String(reducedMotion.matches);
   carousel.dataset.interacting = "false";
   carousel.dataset.visible = "false";
+  preloadFollowingSlide(carousel, media);
   scheduleCarousel(carousel, media);
 }
 
-function renderCarouselSlide(carousel, media, requestedIndex) {
+function preloadFollowingSlide(carousel, media) {
+  const activeMedia = activeCarouselMedia(carousel, media);
+  if (activeMedia.length < 2) return;
+  const nextIndex = (Number(carousel.dataset.index) + 1) % activeMedia.length;
+  loadCover(activeMedia[nextIndex]);
+}
+
+async function renderCarouselSlide(carousel, media, requestedIndex) {
   const activeMedia = activeCarouselMedia(carousel, media);
   const index = (requestedIndex + activeMedia.length) % activeMedia.length;
   const item = activeMedia[index];
+  const requestId = String(Number(carousel.dataset.loadRequest ?? 0) + 1);
+  carousel.dataset.loadRequest = requestId;
+  const visual = carousel.querySelector(".carousel-visual");
+  visual.classList.add("is-loading");
+  carousel.setAttribute("aria-busy", "true");
+  const loaded = await loadCover(item);
+  if (carousel.dataset.loadRequest !== requestId) return false;
+
   carousel.dataset.index = String(index);
   const stage = carousel.querySelector(".carousel-stage");
   stage.classList.toggle("is-portrait", Boolean(item.isPortrait));
   stage.dataset.mediaIndex = String(media.indexOf(item));
   stage.setAttribute("aria-label", `放大查看 ${item.title}`);
-  carousel.querySelector(".carousel-visual").innerHTML = mediaVisualMarkup(item);
+  visual.innerHTML = loaded ? mediaVisualMarkup(item, true) : unavailableVisualMarkup();
+  visual.classList.remove("is-loading");
+  carousel.setAttribute("aria-busy", "false");
   carousel.querySelector(".carousel-caption strong").textContent = carouselDisplayTitle(item, index);
   carousel.querySelector(".carousel-count strong").textContent = String(index + 1).padStart(2, "0");
   carousel.querySelector(".carousel-count > span").textContent = String(activeMedia.length).padStart(2, "0");
   carousel.querySelector(".carousel-progress span").style.width = `${((index + 1) / activeMedia.length) * 100}%`;
   carousel.querySelectorAll("[data-carousel-direction]").forEach((control) => { control.disabled = activeMedia.length < 2; });
   updateAutoplayControl(carousel, media);
+  preloadFollowingSlide(carousel, media);
+  return loaded;
 }
 
 function openMedia(item, eventTitle, trigger) {
@@ -356,22 +412,34 @@ async function initialize() {
         const carousel = entry.target;
         const media = mediaMap.get(carousel.dataset.event);
         carousel.dataset.visible = String(entry.isIntersecting);
-        if (entry.isIntersecting) scheduleCarousel(carousel, media);
-        else clearCarouselTimer(carousel);
+        if (!entry.isIntersecting) {
+          clearCarouselTimer(carousel);
+          return;
+        }
+        const activateCarousel = async () => {
+          if (carousel.dataset.hydrated !== "true") {
+            clearCarouselTimer(carousel);
+            await renderCarouselSlide(carousel, media, Number(carousel.dataset.index));
+            carousel.dataset.hydrated = "true";
+          }
+          if (carousel.dataset.visible === "true") scheduleCarousel(carousel, media);
+        };
+        activateCarousel();
       });
     }, { threshold: 0.15 });
     config.events.forEach((event) => mediaMap.set(event.id, []));
     root.innerHTML = config.events.map((event) => eventMarkup(event, [], "loading")).join("");
     root.setAttribute("aria-busy", "false");
 
-    root.addEventListener("click", (event) => {
+    root.addEventListener("click", async (event) => {
       const groupControl = event.target.closest("[data-carousel-group]");
       if (groupControl) {
         const carousel = groupControl.closest(".media-carousel");
         carousel.dataset.group = groupControl.dataset.carouselGroup;
         groupControl.querySelector("input").checked = true;
         const media = mediaMap.get(carousel.dataset.event);
-        renderCarouselSlide(carousel, media, 0);
+        clearCarouselTimer(carousel);
+        await renderCarouselSlide(carousel, media, 0);
         scheduleCarousel(carousel, media);
         return;
       }
@@ -380,7 +448,8 @@ async function initialize() {
       if (control) {
         const carousel = control.closest(".media-carousel");
         const media = mediaMap.get(carousel.dataset.event);
-        renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + Number(control.dataset.carouselDirection));
+        clearCarouselTimer(carousel);
+        await renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + Number(control.dataset.carouselDirection));
         scheduleCarousel(carousel, media);
         return;
       }
@@ -402,7 +471,7 @@ async function initialize() {
       openMedia(item, eventConfig.titleZh, stage);
     });
 
-    root.addEventListener("keydown", (event) => {
+    root.addEventListener("keydown", async (event) => {
       const groupInput = event.target.closest(".carousel-group-input");
       if (groupInput && [" ", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
         event.preventDefault();
@@ -422,7 +491,8 @@ async function initialize() {
       event.preventDefault();
       const carousel = stage.closest(".media-carousel");
       const media = mediaMap.get(carousel.dataset.event);
-      renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + (event.key === "ArrowRight" ? 1 : -1));
+      clearCarouselTimer(carousel);
+      await renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + (event.key === "ArrowRight" ? 1 : -1));
       scheduleCarousel(carousel, media);
     });
 
