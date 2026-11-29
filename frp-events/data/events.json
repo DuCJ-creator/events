@@ -30,15 +30,11 @@
           "label": "開啟活動背板",
           "url": "https://ducj-creator.github.io/events/culturem/reading.html",
           "secondary": true
-        },
-        {
-          "label": "查看朗讀比賽篇目",
-          "url": "https://docs.google.com/document/d/15Y0_QwIiABwCdzE4tdNln28LKpd7hzJIEkdpVjj9Gqs/edit?tab=t.0#heading=h.xh2otgqebiwx",
-          "secondary": true
         }
       ],
       "mediaFolders": [
-        "frp-events/media/recitation"
+        "frp-events/media/recitation",
+        "frp-events/media/recitation/passages"
       ],
       "youtubeUrls": []
     },
