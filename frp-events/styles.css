@@ -102,6 +102,11 @@ button { font: inherit; }
 .carousel-control:hover:not(:disabled) { color: var(--white); background: var(--ink); transform: translateY(-2px); }
 .carousel-control:active:not(:disabled) { transform: translateY(0); }
 .carousel-control:disabled { opacity: .3; cursor: not-allowed; }
+.carousel-autoplay { display: grid; width: 34px; height: 34px; margin-left: 2px; place-items: center; border: 0; border-radius: 50%; color: var(--paper); background: var(--ink); font: 700 10px/1 var(--utility); cursor: pointer; transition: color .18s ease, background .18s ease, transform .18s ease; }
+.carousel-autoplay:hover:not(:disabled) { color: var(--ink); background: var(--flame); transform: translateY(-2px); }
+.carousel-autoplay:active:not(:disabled) { transform: translateY(0); }
+.carousel-autoplay[aria-pressed="true"] { color: var(--ink); background: transparent; box-shadow: inset 0 0 0 1px var(--ink); }
+.carousel-autoplay:disabled { opacity: .3; cursor: not-allowed; }
 .carousel-count { min-width: 62px; color: var(--muted); text-align: center; font: 500 11px var(--utility); }
 .carousel-count strong { color: var(--ink); font-size: 14px; }
 .carousel-progress { height: 2px; overflow: hidden; background: var(--mist); }
@@ -187,6 +192,7 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
   .carousel-footer { grid-template-columns: 1fr; gap: 12px; }
   .carousel-progress { grid-row: 1; }
   .carousel-controls { justify-content: space-between; }
+  .carousel-autoplay { margin-left: 0; }
   .carousel-groups { margin-top: 18px; }
   .carousel-group-options { margin-right: -18px; padding-right: 18px; }
   .event-links { display: grid; }

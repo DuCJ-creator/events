@@ -4,6 +4,7 @@ const VIDEO_EXTENSIONS = [".mp4", ".webm", ".mov"];
 const DOCUMENT_EXTENSIONS = [".pdf"];
 const TREE_CACHE_TTL = 60_000;
 const TREE_REQUEST_TIMEOUT = 12_000;
+const CAROUSEL_AUTOPLAY_DELAY = 5_000;
 
 const root = document.querySelector("#events-root");
 const dialog = document.querySelector("#media-dialog");
@@ -11,6 +12,8 @@ const dialogTitle = document.querySelector("#dialog-title");
 const dialogContent = document.querySelector("#dialog-content");
 const closeDialogButton = document.querySelector(".dialog-close");
 let lastDialogTrigger = null;
+const carouselTimers = new WeakMap();
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const extensionOf = (path) => path.slice(path.lastIndexOf(".")).toLowerCase();
 const encodePath = (path) => path.split("/").map(encodeURIComponent).join("/");
@@ -251,8 +254,9 @@ function carouselMarkup(event, media) {
       <div class="carousel-footer">
         <div class="carousel-controls">
           <button class="carousel-control" type="button" data-carousel-direction="-1" aria-label="上一張"${disabled}><span aria-hidden="true">←</span></button>
-          <span class="carousel-count" aria-live="polite"><strong>01</strong> / <span>${String(activeMedia.length).padStart(2, "0")}</span></span>
+          <span class="carousel-count"><strong>01</strong> / <span>${String(activeMedia.length).padStart(2, "0")}</span></span>
           <button class="carousel-control" type="button" data-carousel-direction="1" aria-label="下一張"${disabled}><span aria-hidden="true">→</span></button>
+          <button class="carousel-autoplay" type="button" data-carousel-autoplay aria-label="暫停自動播放" aria-pressed="false"${disabled}><span aria-hidden="true">Ⅱ</span></button>
         </div>
         <div class="carousel-progress" aria-hidden="true"><span style="width:${100 / media.length}%"></span></div>
       </div>
@@ -260,8 +264,54 @@ function carouselMarkup(event, media) {
     </div>`;
 }
 
+function activeCarouselMedia(carousel, media) {
+  return media.filter((item) => item.groupId === carousel.dataset.group);
+}
+
+function clearCarouselTimer(carousel) {
+  window.clearTimeout(carouselTimers.get(carousel));
+  carouselTimers.delete(carousel);
+}
+
+function carouselCanAutoplay(carousel, media) {
+  return activeCarouselMedia(carousel, media).length > 1
+    && carousel.dataset.userPaused !== "true"
+    && carousel.dataset.interacting !== "true"
+    && carousel.dataset.visible !== "false"
+    && !document.hidden
+    && !dialog.open;
+}
+
+function updateAutoplayControl(carousel, media) {
+  const control = carousel.querySelector("[data-carousel-autoplay]");
+  if (!control) return;
+  const unavailable = activeCarouselMedia(carousel, media).length < 2;
+  const paused = unavailable || carousel.dataset.userPaused === "true";
+  control.disabled = unavailable;
+  control.setAttribute("aria-pressed", String(paused));
+  control.setAttribute("aria-label", paused ? "播放輪播" : "暫停自動播放");
+  control.querySelector("span").textContent = paused ? "▶" : "Ⅱ";
+}
+
+function scheduleCarousel(carousel, media) {
+  clearCarouselTimer(carousel);
+  updateAutoplayControl(carousel, media);
+  if (!carouselCanAutoplay(carousel, media)) return;
+  carouselTimers.set(carousel, window.setTimeout(() => {
+    renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + 1);
+    scheduleCarousel(carousel, media);
+  }, CAROUSEL_AUTOPLAY_DELAY));
+}
+
+function initializeCarouselAutoplay(carousel, media) {
+  carousel.dataset.userPaused = String(reducedMotion.matches);
+  carousel.dataset.interacting = "false";
+  carousel.dataset.visible = "false";
+  scheduleCarousel(carousel, media);
+}
+
 function renderCarouselSlide(carousel, media, requestedIndex) {
-  const activeMedia = media.filter((item) => item.groupId === carousel.dataset.group);
+  const activeMedia = activeCarouselMedia(carousel, media);
   const index = (requestedIndex + activeMedia.length) % activeMedia.length;
   const item = activeMedia[index];
   carousel.dataset.index = String(index);
@@ -275,6 +325,7 @@ function renderCarouselSlide(carousel, media, requestedIndex) {
   carousel.querySelector(".carousel-count > span").textContent = String(activeMedia.length).padStart(2, "0");
   carousel.querySelector(".carousel-progress span").style.width = `${((index + 1) / activeMedia.length) * 100}%`;
   carousel.querySelectorAll("[data-carousel-direction]").forEach((control) => { control.disabled = activeMedia.length < 2; });
+  updateAutoplayControl(carousel, media);
 }
 
 function openMedia(item, eventTitle, trigger) {
@@ -300,6 +351,15 @@ async function initialize() {
     if (!configResponse.ok) throw new Error("Unable to load event configuration");
     const config = await configResponse.json();
     const mediaMap = new Map();
+    const visibilityObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const carousel = entry.target;
+        const media = mediaMap.get(carousel.dataset.event);
+        carousel.dataset.visible = String(entry.isIntersecting);
+        if (entry.isIntersecting) scheduleCarousel(carousel, media);
+        else clearCarouselTimer(carousel);
+      });
+    }, { threshold: 0.15 });
     config.events.forEach((event) => mediaMap.set(event.id, []));
     root.innerHTML = config.events.map((event) => eventMarkup(event, [], "loading")).join("");
     root.setAttribute("aria-busy", "false");
@@ -310,7 +370,9 @@ async function initialize() {
         const carousel = groupControl.closest(".media-carousel");
         carousel.dataset.group = groupControl.dataset.carouselGroup;
         groupControl.querySelector("input").checked = true;
-        renderCarouselSlide(carousel, mediaMap.get(carousel.dataset.event), 0);
+        const media = mediaMap.get(carousel.dataset.event);
+        renderCarouselSlide(carousel, media, 0);
+        scheduleCarousel(carousel, media);
         return;
       }
 
@@ -319,6 +381,16 @@ async function initialize() {
         const carousel = control.closest(".media-carousel");
         const media = mediaMap.get(carousel.dataset.event);
         renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + Number(control.dataset.carouselDirection));
+        scheduleCarousel(carousel, media);
+        return;
+      }
+
+      const autoplayControl = event.target.closest("[data-carousel-autoplay]");
+      if (autoplayControl) {
+        const carousel = autoplayControl.closest(".media-carousel");
+        const media = mediaMap.get(carousel.dataset.event);
+        carousel.dataset.userPaused = String(carousel.dataset.userPaused !== "true");
+        scheduleCarousel(carousel, media);
         return;
       }
 
@@ -351,6 +423,50 @@ async function initialize() {
       const carousel = stage.closest(".media-carousel");
       const media = mediaMap.get(carousel.dataset.event);
       renderCarouselSlide(carousel, media, Number(carousel.dataset.index) + (event.key === "ArrowRight" ? 1 : -1));
+      scheduleCarousel(carousel, media);
+    });
+
+    root.addEventListener("pointerover", (event) => {
+      const carousel = event.target.closest(".media-carousel");
+      if (!carousel || carousel.contains(event.relatedTarget)) return;
+      carousel.dataset.interacting = "true";
+      clearCarouselTimer(carousel);
+    });
+
+    root.addEventListener("pointerout", (event) => {
+      const carousel = event.target.closest(".media-carousel");
+      if (!carousel || carousel.contains(event.relatedTarget)) return;
+      carousel.dataset.interacting = "false";
+      scheduleCarousel(carousel, mediaMap.get(carousel.dataset.event));
+    });
+
+    root.addEventListener("focusin", (event) => {
+      const carousel = event.target.closest(".media-carousel");
+      if (!carousel) return;
+      carousel.dataset.interacting = "true";
+      clearCarouselTimer(carousel);
+    });
+
+    root.addEventListener("focusout", (event) => {
+      const carousel = event.target.closest(".media-carousel");
+      if (!carousel || carousel.contains(event.relatedTarget)) return;
+      carousel.dataset.interacting = "false";
+      scheduleCarousel(carousel, mediaMap.get(carousel.dataset.event));
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      document.querySelectorAll(".media-carousel").forEach((carousel) => {
+        const media = mediaMap.get(carousel.dataset.event);
+        if (document.hidden) clearCarouselTimer(carousel);
+        else scheduleCarousel(carousel, media);
+      });
+    });
+
+    reducedMotion.addEventListener("change", () => {
+      document.querySelectorAll(".media-carousel").forEach((carousel) => {
+        if (reducedMotion.matches) carousel.dataset.userPaused = "true";
+        scheduleCarousel(carousel, mediaMap.get(carousel.dataset.event));
+      });
     });
 
     const repositories = new Map();
@@ -384,7 +500,13 @@ async function initialize() {
       const panel = root.querySelector(`[data-media-panel="${event.id}"]`);
       panel.innerHTML = mediaPanelMarkup(event, media, sourceUnavailable && media.length === 0 ? "error" : "ready");
       panel.setAttribute("aria-busy", "false");
+      const carousel = panel.querySelector(".media-carousel");
+      if (carousel) {
+        initializeCarouselAutoplay(carousel, media);
+        visibilityObserver.observe(carousel);
+      }
     });
+    root.removeAttribute("aria-live");
   } catch (error) {
     root.setAttribute("aria-busy", "false");
     root.innerHTML = `<div class="error-state" role="alert"><div><strong>活動節目單暫時無法載入。</strong><br />請確認網站檔案已完整上傳，再重新整理頁面。</div></div>`;
