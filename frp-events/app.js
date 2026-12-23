@@ -185,7 +185,6 @@ function mediaForEvent(event, github, repositoryTrees, mediaLibraries) {
 function mediaPanelMarkup(event, media, state = "ready") {
   if (state === "loading") {
     return `
-      <div class="media-status"><span>Gallery / Resources</span><span>Loading media</span></div>
       <div class="media-loading" role="status">
         <span class="media-loading-dot" aria-hidden="true"></span>
         <span>正在準備活動照片…</span>
@@ -194,16 +193,14 @@ function mediaPanelMarkup(event, media, state = "ready") {
 
   if (state === "error") {
     return `
-      <div class="media-status"><span>Gallery / Resources</span><span>Temporarily unavailable</span></div>
       <div class="media-placeholder"><p><strong>相簿目前無法同步</strong><br />活動內容仍可正常瀏覽，稍後重新整理即可再次載入照片。</p></div>`;
   }
 
   const mediaMarkup = media.length
     ? carouselMarkup(event, media)
-    : `<div class="media-placeholder"><p><strong>影像即將登場</strong><br />將圖片、PDF 或影片放進這項活動的 GitHub 素材資料夾，這裡便會自動顯示。</p></div>`;
+    : `<div class="media-placeholder"><p><strong>影像即將登場</strong></p></div>`;
 
   return `
-    <div class="media-status"><span>Gallery / Resources</span><span>${media.length ? `${media.length} items` : "Awaiting media"}</span></div>
     ${mediaMarkup}`;
 }
 
