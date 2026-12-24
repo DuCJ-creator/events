@@ -90,8 +90,12 @@
       "description": "從真實問題出發，學生透過資料搜尋、團隊協作與雙語發表，把課堂知識轉化為看得見的作品。",
       "links": [
         {
-          "label": "查看 PBL 課程實例",
+          "label": "PBL 課程實例 Oaty's Adventure",
           "url": "https://ducj-creator.github.io/events/pbl/story/oats.html"
+        },
+        {
+          "label": "PBL 課程實例 Sopa de Fideo",
+          "url": "https://ducj-creator.github.io/events/fideo.html"
         }
       ],
       "mediaFolders": [
