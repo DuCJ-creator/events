@@ -218,10 +218,10 @@
      title zone so nothing dims the text either. */
   header, h1, .subtitle{ transition:padding .35s ease, font-size .35s ease, margin .35s ease, letter-spacing .35s ease; }
   .wreath-row{ height:44px; overflow:hidden; transition:height .35s ease, margin .35s ease, opacity .25s ease; }
-  body:has(.draw-overlay.open) header{ padding-top:1.8dvh; }
-  body:has(.draw-overlay.open) .wreath-row{ height:0; margin-bottom:0; opacity:0; }
-  body:has(.draw-overlay.open) h1{ font-size:clamp(1.9rem,3.4vw,3.4rem); line-height:1.25; }
-  body:has(.draw-overlay.open) .subtitle{
+  body.draw-open header{ padding-top:1.8dvh; }
+  body.draw-open .wreath-row{ height:0; margin-bottom:0; opacity:0; }
+  body.draw-open h1{ font-size:clamp(1.9rem,3.4vw,3.4rem); line-height:1.25; }
+  body.draw-open .subtitle{
     margin-top:.7rem; font-size:clamp(1rem,2.2vw,1.5rem);
     letter-spacing:.34em; text-indent:.34em; line-height:1.5;
   }
@@ -229,21 +229,21 @@
      On wide projection screens it keeps its floor corner (the capped
      panel width leaves that corner clear); on narrower screens it
      moves up under the subtitle, right-aligned, clear of the panel. */
-  body:has(.draw-overlay.open) .from-line{ z-index:60; }
+  body.draw-open .from-line{ z-index:60; }
   @media (max-width:1240px){
-    body:has(.draw-overlay.open) .from-line{
+    body.draw-open .from-line{
       top:calc(1.8dvh + clamp(1.9rem,3.4vw,3.4rem)*2.64 + .7rem + clamp(1rem,2.2vw,1.5rem)*1.5 + 2px);
       bottom:auto; right:24px; font-size:clamp(1.55rem,2.6vw,2rem);
     }
   }
   @media (max-width:640px){
-    body:has(.draw-overlay.open) header{ padding-top:1.6dvh; }
-    body:has(.draw-overlay.open) h1{ font-size:6.8vw; line-height:1.25; }
-    body:has(.draw-overlay.open) h1 .line2{ margin-top:.14em; }
-    body:has(.draw-overlay.open) .subtitle{
+    body.draw-open header{ padding-top:1.6dvh; }
+    body.draw-open h1{ font-size:6.8vw; line-height:1.25; }
+    body.draw-open h1 .line2{ margin-top:.14em; }
+    body.draw-open .subtitle{
       margin-top:.65rem; font-size:.92rem; letter-spacing:.18em; text-indent:.18em;
     }
-    body:has(.draw-overlay.open) .from-line{
+    body.draw-open .from-line{
       top:calc(1.6dvh + 17.95vw + .65rem + 1.38rem + 2px);
       bottom:auto; right:16px; font-size:1.45rem;
     }
@@ -251,10 +251,10 @@
   /* short windows (landscape phones, small projector frames): compact
      the header further so the panel still fits below it */
   @media (max-height:560px){
-    body:has(.draw-overlay.open) header{ padding-top:1.2dvh; }
-    body:has(.draw-overlay.open) h1{ font-size:clamp(1.35rem,5.5dvh,2rem); }
-    body:has(.draw-overlay.open) .subtitle{ margin-top:.45rem; font-size:.85rem; }
-    body:has(.draw-overlay.open) .from-line{
+    body.draw-open header{ padding-top:1.2dvh; }
+    body.draw-open h1{ font-size:clamp(1.35rem,5.5dvh,2rem); }
+    body.draw-open .subtitle{ margin-top:.45rem; font-size:.85rem; }
+    body.draw-open .from-line{
       top:calc(1.2dvh + clamp(1.35rem,5.5dvh,2rem)*2.64 + .45rem + 1.28rem + 2px);
       bottom:auto; right:18px; font-size:1.3rem;
     }
@@ -293,7 +293,7 @@
      the sign-off line on narrower screens) and the backdrop stays
      transparent across that zone, so the event name is always on
      screen while drawing. */
-  .draw-overlay{
+  .draw-overlay, .drawn-overlay{
     position:fixed; inset:0; z-index:50; display:none;
     align-items:flex-end; justify-content:center;
     padding:
@@ -304,31 +304,38 @@
       transparent 0, transparent 26%,
       rgba(16,6,4,.28) 52%, rgba(16,6,4,.5) 100%);
   }
-  .draw-overlay.open{ display:flex; }
+  .draw-overlay.open, .drawn-overlay.open{ display:flex; }
+  /* drawn-names view sits above the draw panel, same title-safe zone */
+  .drawn-overlay{
+    z-index:55;
+    background:linear-gradient(180deg,
+      transparent 0, transparent 26%,
+      rgba(16,6,4,.42) 52%, rgba(16,6,4,.62) 100%);
+  }
   @media (max-width:1240px){
     /* extra room for the sign-off line under the subtitle */
-    .draw-overlay{
+    .draw-overlay, .drawn-overlay{
       padding-top:calc(1.8dvh + clamp(1.9rem,3.4vw,3.4rem)*2.64 + .7rem + clamp(1rem,2.2vw,1.5rem)*1.5 + 64px);
     }
   }
   @media (max-width:640px){
-    .draw-overlay{
+    .draw-overlay, .drawn-overlay{
       padding-top:calc(1.6dvh + 17.95vw + .65rem + 1.38rem + 54px);
     }
   }
   @media (max-height:560px){
-    .draw-overlay{
+    .draw-overlay, .drawn-overlay{
       padding-top:calc(1.2dvh + clamp(1.35rem,5.5dvh,2rem)*2.64 + .45rem + 1.28rem + 46px);
     }
   }
-  .draw-panel{
-    width:min(720px,100%); max-height:min(100%,64dvh);
+  .draw-panel, .drawn-panel{
+    width:min(760px,100%); max-height:100%; overflow-y:auto;
     display:flex; flex-direction:column;
     border:1px solid rgba(242,198,109,.65); border-radius:22px;
     background:linear-gradient(165deg, rgba(46,20,14,.94), rgba(26,12,9,.96));
     box-shadow:0 30px 90px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,225,170,.25);
     backdrop-filter:blur(10px);
-    padding:16px clamp(14px,3vw,26px) 18px; text-align:center;
+    padding:14px clamp(14px,3vw,26px) 16px; text-align:center;
     animation:panelIn .35s ease-out;
   }
   @keyframes panelIn{
@@ -349,7 +356,7 @@
   .draw-close:hover{ background:rgba(90,36,24,.9); }
   .draw-count{ margin:.15rem 0 0; color:#e8cfa0; font-size:.98rem; letter-spacing:.08em; flex:none; }
   .draw-stage{
-    margin:12px auto 2px; min-height:6.4rem; width:100%; flex:none;
+    margin:10px auto 2px; min-height:5.6rem; width:100%; flex:none;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15rem;
     border:1px dashed rgba(242,198,109,.45); border-radius:18px;
     background:radial-gradient(ellipse 70% 90% at 50% 55%, rgba(255,150,55,.16), rgba(0,0,0,.12) 75%);
@@ -369,13 +376,14 @@
     to{ transform:scale(1); }
   }
   .draw-hint{ margin:0; color:#d9bd8d; font-size:1.05rem; }
-  .draw-actions{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; flex:none; }
+  .draw-actions{ display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:11px; flex:none; }
+  .draw-actions .ctl{ padding:.5rem 1.05rem; font-size:.98rem; }
   .draw-actions .ctl:disabled{ opacity:.45; cursor:not-allowed; }
-  /* the drawn order scrolls inside the panel, so the panel top never
-     climbs into the title zone no matter how many names are drawn */
+  /* the drawn order is hidden until asked for: it scrolls inside its
+     own view, so the draw panel stays short and clear of the title */
   .draw-list{
     list-style:none; margin:12px 0 0; padding:2px 4px 2px 0; text-align:left;
-    display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px;
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px;
     flex:1 1 auto; min-height:0; overflow-y:auto; align-content:start;
     scrollbar-width:thin; scrollbar-color:rgba(242,198,109,.55) transparent;
   }
@@ -395,8 +403,10 @@
   }
   .draw-list li .who{ overflow-wrap:anywhere; }
   .draw-list li.latest{ border-color:rgba(255,214,140,.9); background:rgba(255,170,70,.18); }
+  .drawn-empty{ margin:14px 0 4px; color:#d9bd8d; font-size:1.02rem; }
   @media (max-width:640px){
     .draw-panel{ max-height:min(100%,72dvh); }
+    .drawn-panel{ max-height:100%; }
     .draw-stage{ min-height:5.6rem; }
     .draw-current{ font-size:clamp(1.5rem,6.4vw,2rem); }
     .draw-list{ grid-template-columns:1fr 1fr; }
@@ -406,7 +416,7 @@
     .draw-list{ grid-template-columns:1fr; }
   }
   @media (max-height:560px){
-    .draw-panel{ max-height:100%; padding:12px 16px 14px; }
+    .draw-panel, .drawn-panel{ max-height:100%; padding:12px 16px 14px; }
     .draw-stage{ min-height:4.4rem; margin-top:8px; padding:6px 10px; }
     .draw-current{ font-size:clamp(1.35rem,4.5dvh,1.9rem); }
     .draw-actions{ margin-top:8px; }
@@ -415,7 +425,7 @@
 
   @media (prefers-reduced-motion: reduce){
     .draw-current.revealed{ animation:none; }
-    .draw-panel{ animation:none; }
+    .draw-panel, .drawn-panel{ animation:none; }
     header, h1, .subtitle, .wreath-row{ transition:none; }
     .ctl.invite{ animation:none; }
     .fire-glow,.candle-glow,.twinkle,h1 .year{ animation:none !important; }
@@ -499,9 +509,21 @@
       <button class="ctl primary" id="drawNext">抽下一位</button>
       <button class="ctl" id="drawAll">一次抽出全部</button>
       <button class="ctl" id="drawReset">重新洗牌</button>
+      <button class="ctl" id="drawnOpen" disabled>已抽名單（0）</button>
       <button class="ctl" id="drawCopy" disabled>複製順序</button>
     </div>
+  </section>
+</div>
+
+<div class="drawn-overlay" id="drawnOverlay">
+  <section class="drawn-panel" role="dialog" aria-modal="true" aria-labelledby="drawnTitle">
+    <div class="draw-head">
+      <h2 class="draw-title" id="drawnTitle">已抽名單</h2>
+      <button class="draw-close" id="closeDrawn" aria-label="關閉已抽名單">✕</button>
+    </div>
+    <p class="draw-count" id="drawnCount"></p>
     <ol class="draw-list" id="drawList"></ol>
+    <p class="drawn-empty" id="drawnEmpty" hidden>尚未抽出任何人。</p>
   </section>
 </div>
 
@@ -1018,6 +1040,10 @@
   var allBtn=document.getElementById("drawAll");
   var resetBtn=document.getElementById("drawReset");
   var copyBtn=document.getElementById("drawCopy");
+  var drawnOpenBtn=document.getElementById("drawnOpen");
+  var drawnOverlay=document.getElementById("drawnOverlay");
+  var drawnCountEl=document.getElementById("drawnCount");
+  var drawnEmptyEl=document.getElementById("drawnEmpty");
 
   function renderDraw(){
     countEl.textContent="共 "+ROSTER.length+" 位 · 已抽 "+drawn.length+" 位 · 還剩 "+remaining.length+" 位";
@@ -1035,6 +1061,10 @@
     allBtn.disabled=rolling||done;
     resetBtn.disabled=rolling;
     copyBtn.disabled=rolling||drawn.length===0;
+    drawnOpenBtn.disabled=rolling||drawn.length===0;
+    drawnOpenBtn.textContent="已抽名單（"+drawn.length+"）";
+    drawnCountEl.textContent="依抽出順序 · 共 "+drawn.length+" 位";
+    drawnEmptyEl.hidden=drawn.length!==0;
     nextBtn.textContent=done?"全部抽完":(drawn.length===0?"抽第一位":"抽下一位");
   }
   function showCurrent(who,order){
@@ -1057,7 +1087,7 @@
     showCurrent(who,drawn.length);
     if(remaining.length===0){
       hintEl.hidden=false;
-      hintEl.textContent="65 位全部抽完，交換順序如上。";
+      hintEl.textContent="65 位全部抽完，點「已抽名單」查看完整順序。";
     }
     rolling=false;
     renderDraw();
@@ -1092,7 +1122,7 @@
     currentEl.classList.remove("revealed"); void currentEl.offsetWidth;
     currentEl.classList.add("revealed");
     hintEl.hidden=false;
-    hintEl.textContent="65 位全部抽完，交換順序如上。";
+    hintEl.textContent="65 位全部抽完，點「已抽名單」查看完整順序。";
     renderDraw();
     playReveal(true);
   });
@@ -1125,18 +1155,37 @@
   });
   document.getElementById("openDraw").addEventListener("click",function(){
     overlay.classList.add("open");
+    document.body.classList.add("draw-open"); /* compacts header above panel */
     renderDraw();
     playChime();
     nextBtn.focus();
   });
+  function openDrawnList(){
+    drawnOverlay.classList.add("open");
+    renderDraw();
+    listEl.scrollTop=listEl.scrollHeight; /* latest name in view */
+    document.getElementById("closeDrawn").focus();
+  }
+  function closeDrawnList(refocus){
+    if(!drawnOverlay.classList.contains("open")) return;
+    drawnOverlay.classList.remove("open");
+    if(refocus!==false) drawnOpenBtn.focus();
+  }
   function closeDraw(){
+    closeDrawnList(false);
     overlay.classList.remove("open");
+    document.body.classList.remove("draw-open");
     document.getElementById("openDraw").focus();
   }
+  drawnOpenBtn.addEventListener("click",openDrawnList);
+  document.getElementById("closeDrawn").addEventListener("click",function(){ closeDrawnList(); });
+  drawnOverlay.addEventListener("click",function(e){ if(e.target===drawnOverlay) closeDrawnList(); });
   document.getElementById("closeDraw").addEventListener("click",closeDraw);
   overlay.addEventListener("click",function(e){ if(e.target===overlay) closeDraw(); });
   document.addEventListener("keydown",function(e){
-    if(e.key==="Escape"&&overlay.classList.contains("open")) closeDraw();
+    if(e.key!=="Escape") return;
+    if(drawnOverlay.classList.contains("open")) closeDrawnList();
+    else if(overlay.classList.contains("open")) closeDraw();
   });
   renderDraw();
 
