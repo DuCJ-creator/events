@@ -300,3 +300,8 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
 .hero-aside { margin: 20px clamp(24px, 6vw, 80px) 20px 0; }
 @media (max-width: 840px) { .hero-aside { margin: 0 38px 30px; } }
 @media (max-width: 560px) { .hero-copy { padding: 24px 20px 20px; } .hero-aside { margin-inline: 20px; margin-bottom: 26px; } }
+
+/* 2026-12-25 Events 統一類別：新增 Xmas 第七張卡 */
+.event-rail a:nth-child(7) { border-top-color: #8a4a7d; color: #8a4a7d; }
+.event-section:nth-of-type(7) { --accent: #8a4a7d; }
+.event-section:nth-child(7) { margin-bottom: 20px; }
