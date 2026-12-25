@@ -95,15 +95,39 @@
       border: 1px solid rgba(31,92,85,0.30);
     }
 
-    /* ── 往期卡片 ── */
-    .past-heading {
-      margin: 44px 0 18px; padding-top: 22px;
-      border-top: 1px solid var(--line);
+    /* ── 往期卡片（預設收起，點擊展開才載入封面圖） ── */
+    .past-toggle {
+      width: 100%; margin: 40px 0 0; padding: 18px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: var(--cream); border: 1px solid var(--gold); border-radius: 10px;
       font-family: 'Playfair Display', 'Noto Serif TC', serif;
-      font-size: 22px; font-weight: 700; color: var(--burgundy-deep);
+      font-size: 20px; font-weight: 700; color: var(--burgundy-deep);
+      cursor: pointer; text-align: left;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .past-heading span { font-size: 13px; font-style: italic; color: var(--main); margin-left: 8px; }
-    #issues-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .past-toggle:hover { border-color: var(--main); box-shadow: 0 6px 20px rgba(74,20,32,0.10); }
+    .past-toggle:focus-visible { outline: 3px solid var(--main-light); outline-offset: 4px; }
+    .past-toggle .past-en { font-size: 13px; font-style: italic; color: var(--main); margin-left: 8px; }
+    .past-toggle .past-count { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--main); margin-left: 10px; }
+    .past-toggle .past-arrow { font-size: 15px; color: var(--burgundy); transition: transform 0.3s ease; flex-shrink: 0; }
+    .past-toggle[aria-expanded="true"] .past-arrow { transform: rotate(180deg); }
+    #past-years[hidden] { display: none; }
+    .year-toggle {
+      width: 100%; margin: 18px 0 0; padding: 14px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      background: var(--cream); border: 1px solid var(--line); border-radius: 10px;
+      font-family: 'Playfair Display', 'Noto Serif TC', serif;
+      font-size: 18px; font-weight: 700; color: var(--burgundy-deep);
+      cursor: pointer; text-align: left;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .year-toggle:hover { border-color: var(--gold); box-shadow: 0 6px 20px rgba(74,20,32,0.10); }
+    .year-toggle:focus-visible { outline: 3px solid var(--main-light); outline-offset: 4px; }
+    .year-toggle .past-count { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--main); margin-left: 10px; }
+    .year-toggle .past-arrow { font-size: 15px; color: var(--burgundy); transition: transform 0.3s ease; flex-shrink: 0; }
+    .year-toggle[aria-expanded="true"] .past-arrow { transform: rotate(180deg); }
+    .issues-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 22px; }
+    .issues-grid[hidden] { display: none; }
     .issue-card {
       background: var(--cream);
       border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
@@ -496,7 +520,7 @@
 
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
-      #issues-grid { grid-template-columns: repeat(2, 1fr); }
+      .issues-grid { grid-template-columns: repeat(2, 1fr); }
       .featured { grid-template-columns: 1fr; }
       .featured-cover img { max-height: 420px; }
       .featured-body { padding: 24px 24px 28px; }
@@ -504,7 +528,7 @@
     @media (max-width: 600px) {
       header { padding: 18px 14px 15px; }
       main { padding: 20px 14px 4px; }
-      #issues-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .issues-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
       .card-body { padding: 12px 13px 14px; gap: 8px; }
       .card-title { font-size: 16px; }
       .badge { font-size: 10px; padding: 3px 8px; }
@@ -669,7 +693,10 @@ function badgesHtml(data) {
 function coverImg(key, data, eager) {
   if (!data.hasImg1 && !data.hasImg2) return '';
   const src = `${BASE_URL}${key}-${data.hasImg1 ? 1 : 2}.png`;
-  return `<img src="${src}" alt="${key} 封面" loading="${eager ? 'eager' : 'lazy'}" />`;
+  // 往期封面先不載入（data-src），展開往期區時才賦 src
+  return eager
+    ? `<img src="${src}" alt="${key} 封面" loading="eager" />`
+    : `<img data-src="${src}" alt="${key} 封面" loading="lazy" />`;
 }
 
 function makeOpenable(el, key, data) {
@@ -715,28 +742,76 @@ function buildGrid(discovered) {
   // 其他已出版期數
   const pastKeys = keys.slice(1);
   if (!pastKeys.length) return;
-  const heading = document.createElement('h2');
-  heading.className = 'past-heading';
-  heading.innerHTML = '往期月刊<span>Past Issues</span>';
-  pastBox.appendChild(heading);
-  const grid = document.createElement('div');
-  grid.id = 'issues-grid';
-  pastKeys.forEach((key, i) => {
-    const data = discovered[key];
-    const [year, month] = key.split('-');
-    const card = document.createElement('article');
-    card.className = 'issue-card';
-    card.style.animationDelay = `${i * 0.06}s`;
-    card.innerHTML = `
-      <div class="card-cover">${coverImg(key, data, false)}</div>
-      <div class="card-body">
-        <h3 class="card-title">${monthFullName(parseInt(month))} ${year} <span>Issue</span></h3>
-        ${badgesHtml(data)}
-      </div>`;
-    makeOpenable(card, key, data);
-    grid.appendChild(card);
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'past-toggle';
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', 'past-years');
+  toggle.innerHTML = `<span>往期月刊<span class="past-en">Past Issues</span><span class="past-count">共 ${pastKeys.length} 期</span></span><span class="past-arrow" aria-hidden="true">▾</span>`;
+  pastBox.appendChild(toggle);
+
+  // 往期按年份分組（年份新到舊、年內月份新到舊；pastKeys 已是新到舊）
+  const byYear = new Map();
+  pastKeys.forEach(key => {
+    const year = key.split('-')[0];
+    if (!byYear.has(year)) byYear.set(year, []);
+    byYear.get(year).push(key);
   });
-  pastBox.appendChild(grid);
+  const yearsBox = document.createElement('div');
+  yearsBox.id = 'past-years';
+  yearsBox.hidden = true;
+  const loadCovers = grid => grid.querySelectorAll('img[data-src]').forEach(img => {
+    img.src = img.dataset.src;
+    img.removeAttribute('data-src');
+  });
+  let firstYear = true;
+  byYear.forEach((yearKeys, year) => {
+    const yearToggle = document.createElement('button');
+    yearToggle.type = 'button';
+    yearToggle.className = 'year-toggle';
+    // 最新年份預設展開，較舊年份收起
+    yearToggle.setAttribute('aria-expanded', String(firstYear));
+    yearToggle.setAttribute('aria-controls', `issues-${year}`);
+    yearToggle.innerHTML = `<span>${year} 年<span class="past-count">共 ${yearKeys.length} 期</span></span><span class="past-arrow" aria-hidden="true">▾</span>`;
+    yearsBox.appendChild(yearToggle);
+    const grid = document.createElement('div');
+    grid.className = 'issues-grid';
+    grid.id = `issues-${year}`;
+    grid.hidden = !firstYear;
+    yearKeys.forEach((key, i) => {
+      const data = discovered[key];
+      const [y, month] = key.split('-');
+      const card = document.createElement('article');
+      card.className = 'issue-card';
+      card.style.animationDelay = `${i * 0.06}s`;
+      card.innerHTML = `
+        <div class="card-cover">${coverImg(key, data, false)}</div>
+        <div class="card-body">
+          <h3 class="card-title">${monthFullName(parseInt(month))} ${y} <span>Issue</span></h3>
+          ${badgesHtml(data)}
+        </div>`;
+      makeOpenable(card, key, data);
+      grid.appendChild(card);
+    });
+    yearsBox.appendChild(grid);
+    yearToggle.addEventListener('click', () => {
+      const expand = grid.hidden;
+      if (expand) loadCovers(grid); // 該年份展開時才載入封面，已載入的不重載
+      grid.hidden = !expand;
+      yearToggle.setAttribute('aria-expanded', String(expand));
+    });
+    firstYear = false;
+  });
+  pastBox.appendChild(yearsBox);
+  toggle.addEventListener('click', () => {
+    const expand = yearsBox.hidden;
+    if (expand) {
+      // 只載入已展開年份（預設最新年份）的封面圖
+      yearsBox.querySelectorAll('.issues-grid:not([hidden])').forEach(loadCovers);
+    }
+    yearsBox.hidden = !expand;
+    toggle.setAttribute('aria-expanded', String(expand));
+  });
 }
 
 // ─── MODAL ────────────────────────────────────────────────────────────────────
