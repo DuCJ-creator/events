@@ -475,10 +475,10 @@ async function initialize() {
           <span class="category-index">CATEGORY / 01</span>
           <h2>活動 <span lang="en">Events</span></h2>
           <nav class="category-nav" aria-label="Events 活動">
-            ${grouped.map((event) => `<a href="#${event.id}">${event.titleZh}</a>`).join("")}
+            ${grouped.map((event, i) => `<button type="button" class="category-tab${i === 0 ? " is-active" : ""}" data-event-tab="${event.id}">${event.titleZh}</button>`).join("")}
           </nav>
         </div>
-        ${grouped.map((event) => eventMarkup(event, [], "loading")).join("")}
+        ${grouped.map((event, i) => `<div class="category-panel" data-event-panel="${event.id}"${i === 0 ? "" : " hidden"}>${eventMarkup(event, [], "loading")}</div>`).join("")}
       </section>` + rest.map((event) => eventMarkup(event, [], "loading")).join("");
     root.setAttribute("aria-busy", "false");
 
@@ -659,3 +659,28 @@ heroVideo?.addEventListener("click", (event) => {
 });
 
 initialize();
+
+
+// Events 類別分頁：預設第一個，點選才顯示
+document.addEventListener("click", (event) => {
+  const tab = event.target.closest("[data-event-tab]");
+  if (tab) {
+    document.querySelectorAll("[data-event-tab]").forEach((t) => t.classList.toggle("is-active", t === tab));
+    document.querySelectorAll("[data-event-panel]").forEach((p) => { p.hidden = p.dataset.eventPanel !== tab.dataset.eventTab; });
+    return;
+  }
+  const item = event.target.closest("[data-studio-video]");
+  if (item) {
+    document.querySelectorAll("[data-studio-video]").forEach((t) => t.classList.toggle("is-active", t === item));
+    const shell = document.querySelector(".hero-video-shell");
+    const id = item.dataset.studioVideo;
+    shell.innerHTML = `<a class="hero-video" href="https://youtu.be/${id}" data-hero-video data-video-id="${id}" aria-label="播放 ${item.dataset.studioTitle}">
+      <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="${item.dataset.studioTitle} 影片封面" loading="eager" decoding="async" />
+      <span class="hero-video-overlay"><span class="hero-video-play" aria-hidden="true">▶</span>
+      <span><small>FEATURED FILM</small><strong>${item.dataset.studioTitle}</strong></span></span></a>`;
+    shell.querySelector("[data-hero-video]").addEventListener("click", (e) => {
+      e.preventDefault();
+      shell.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="${item.dataset.studioTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+    });
+  }
+});

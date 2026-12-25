@@ -327,3 +327,24 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
 .about-section h2 { font-size: clamp(24px, 2.6vw, 36px); }
 .about-title-en { margin-top: 14px; font-size: clamp(16px, 1.5vw, 20px); }
 .about-copy { font-size: clamp(15px, 1.2vw, 17px); }
+
+/* 2026-12-25 Featured Film Studio 放大＋播放清單；Events 分頁 */
+.hero { grid-template-columns: minmax(0, 1.05fr) minmax(420px, 1fr); }
+.hero-aside { margin: 32px clamp(24px, 4vw, 56px) 32px 0; gap: 12px; }
+.studio-head { display: flex; align-items: baseline; gap: 14px; }
+.studio-head span { color: #c25e10; font: 700 12px var(--utility); letter-spacing: .18em; }
+.studio-head strong { font: 700 clamp(24px, 2.4vw, 34px) var(--display); color: var(--ink); }
+.hero-video-shell { border: 3px solid var(--ink); border-radius: 14px; box-shadow: 10px 10px 0 #e07b24; }
+.studio-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.studio-item { display: grid; gap: 4px; padding: 12px 14px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 10px; cursor: pointer; font: inherit; }
+.studio-item span { color: #c25e10; font: 700 12px var(--utility); letter-spacing: .12em; }
+.studio-item strong { font: 600 15px/1.3 var(--display); color: var(--ink); }
+.studio-item:hover { border-color: #e07b24; }
+.studio-item.is-active { background: #1d2a4a; border-color: #1d2a4a; }
+.studio-item.is-active strong { color: #fff; }
+.studio-item.is-active span { color: #f0b269; }
+.category-tab { padding: 10px 20px; border: 2px solid #0e7c86; border-radius: 999px; background: transparent; color: #0e7c86; font: inherit; font-weight: 700; cursor: pointer; }
+.category-tab:hover { background: color-mix(in srgb, #0e7c86 12%, transparent); }
+.category-tab.is-active { background: #0e7c86; color: #fff; }
+.category-panel[hidden] { display: none; }
+@media (max-width: 900px) { .hero { grid-template-columns: 1fr; } .hero-aside { margin: 0 20px 44px; } .studio-list { grid-template-columns: 1fr; } }
