@@ -467,7 +467,19 @@ async function initialize() {
       });
     }, { threshold: 0.15 });
     config.events.forEach((event) => mediaMap.set(event.id, []));
-    root.innerHTML = config.events.map((event) => eventMarkup(event, [], "loading")).join("");
+    const eventGroupIds = ["xmas", "recitation", "speech"];
+    const grouped = config.events.filter((event) => eventGroupIds.includes(event.id));
+    const rest = config.events.filter((event) => !eventGroupIds.includes(event.id));
+    root.innerHTML = `<section class="events-category" id="events-category">
+        <div class="category-head">
+          <span class="category-index">CATEGORY / 01</span>
+          <h2>活動 <span lang="en">Events</span></h2>
+          <nav class="category-nav" aria-label="Events 活動">
+            ${grouped.map((event) => `<a href="#${event.id}">${event.titleZh}</a>`).join("")}
+          </nav>
+        </div>
+        ${grouped.map((event) => eventMarkup(event, [], "loading")).join("")}
+      </section>` + rest.map((event) => eventMarkup(event, [], "loading")).join("");
     root.setAttribute("aria-busy", "false");
 
     root.addEventListener("click", async (event) => {

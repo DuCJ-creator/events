@@ -305,3 +305,25 @@ footer { display: flex; justify-content: space-between; gap: 24px; padding: 26px
 .event-rail a:nth-child(7) { border-top-color: #8a4a7d; color: #8a4a7d; }
 .event-section:nth-of-type(7) { --accent: #8a4a7d; }
 .event-section:nth-child(7) { margin-bottom: 20px; }
+
+/* 2026-12-25 Events 為一類別（朗讀/演講/Xmas），與辯論/PBL/備賽/體驗並列 */
+.events-category { max-width: 1280px; margin: 0 auto clamp(64px, 9vw, 110px); scroll-margin-top: 90px; }
+.category-head { margin-bottom: clamp(28px, 4vw, 44px); padding-bottom: 20px; border-bottom: 3px solid #0e7c86; }
+.category-index { display: inline-block; padding: 5px 12px; border-radius: 999px; color: #fff; background: #0e7c86; font: 600 13px var(--utility); letter-spacing: .08em; }
+.category-head h2 { margin: 14px 0 16px; font: 700 clamp(36px, 4.4vw, 60px)/1.15 var(--display); }
+.category-head h2 span { color: #0e7c86; }
+.category-nav { display: flex; flex-wrap: wrap; gap: 10px; }
+.category-nav a { padding: 9px 18px; border: 2px solid #0e7c86; border-radius: 999px; color: #0e7c86; font-weight: 700; text-decoration: none; }
+.category-nav a:hover { background: #0e7c86; color: #fff; }
+.events-category .event-section { margin-bottom: clamp(36px, 5vw, 56px); }
+.events-category .event-section:last-child { margin-bottom: 0; }
+.event-rail a:nth-child(1) { border-top-color: #0e7c86; color: #0e7c86; }
+.event-rail a:nth-child(2) { border-top-color: #3f5fb8; color: #3f5fb8; }
+.event-rail a:nth-child(3) { border-top-color: #4d8f3a; color: #3c722c; }
+.event-rail a:nth-child(4) { border-top-color: #c94f38; color: #c94f38; }
+.event-rail a:nth-child(5) { border-top-color: #8a4a7d; color: #8a4a7d; }
+/* 最下方 About 區縮小 */
+.about-section { gap: clamp(24px, 5vw, 64px); padding: clamp(32px, 4vw, 48px) clamp(24px, 8vw, 120px); }
+.about-section h2 { font-size: clamp(24px, 2.6vw, 36px); }
+.about-title-en { margin-top: 14px; font-size: clamp(16px, 1.5vw, 20px); }
+.about-copy { font-size: clamp(15px, 1.2vw, 17px); }

@@ -17,7 +17,7 @@
   "events": [
     {
       "id": "xmas",
-      "index": "EVENTS / 01",
+      "index": "XMAS & NEW YEAR",
       "titleZh": "2026 聖誕與 2027 新年",
       "titleEn": "2026 Xmas & 2027 New Year",
       "description": "歲末的祝福與新年的開始。活動照片將於活動結束後補上，先到活動網頁看看今年的聖誕與新年安排。",
@@ -34,7 +34,7 @@
     },
     {
       "id": "recitation",
-      "index": "EVENTS / 02",
+      "index": "VOICE",
       "titleZh": "英語朗讀比賽",
       "titleEn": "English Recitation Contest",
       "description": "讀準每一個音，也讀出文字背後的情緒。從選文理解、節奏安排到舞台呈現，讓聲音成為故事的入口。",
@@ -56,7 +56,7 @@
     },
     {
       "id": "speech",
-      "index": "EVENTS / 03",
+      "index": "PRESENCE",
       "titleZh": "英語演講比賽",
       "titleEn": "English Speech Contest",
       "description": "把觀點整理成有方向的敘事，練習在有限時間內清楚、真誠而有力量地站上舞台。",
@@ -73,7 +73,7 @@
     },
     {
       "id": "debate",
-      "index": "EVENTS / 04",
+      "index": "REASON / 03",
       "titleZh": "英文演講與辯論",
       "titleEn": "English Speech & Debate",
       "description": "從立論、提問到回應，在資料與觀點之間建立連結；不只說得流利，也學會傾聽與思辨。",
@@ -101,7 +101,7 @@
     },
     {
       "id": "pbl",
-      "index": "EVENTS / 05",
+      "index": "MAKING / 04",
       "titleZh": "PBL 活動課程",
       "titleEn": "Project-based Learning",
       "description": "從真實問題出發，學生透過資料搜尋、團隊協作與雙語發表，把課堂知識轉化為看得見的作品。",
@@ -130,7 +130,7 @@
     },
     {
       "id": "preparation",
-      "index": "EVENTS / 06",
+      "index": "PRACTICE / 05",
       "titleZh": "比賽備戰",
       "titleEn": "Competition Preparation",
       "description": "把大目標拆成每日可完成的練習：發音、架構、台風、計時與模擬問答，記錄上場前每一步扎實的累積。",
@@ -164,7 +164,7 @@
     },
     {
       "id": "experience",
-      "index": "EVENTS / 07",
+      "index": "WELCOME / 06",
       "titleZh": "雙語體驗課程",
       "titleEn": "Bi-Lingual Experience Courses",
       "description": "專為其他學校到訪忠信時規劃的雙語體驗課程。透過主題任務、校園探索與互動實作，讓來訪師生在真實情境中使用英語、認識忠信，也帶走一段共同學習的回憶。",
