@@ -3,311 +3,127 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CHHS Monthly</title>
+  <title>CHHS Monthly 忠信英文月刊</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --ink: #0d0d1a;
-      --paper: #f5f0e8;
-      --cream: #faf7f2;
-      --gold: #c9953a;
-      --gold-light: #e8c070;
-      --teal: #1a7a6e;
-      --teal-light: #2db8a4;
-      --rose: #c94060;
-      --rose-light: #e8607a;
-      --sky: #1a5a9e;
-      --sky-light: #4a8fd4;
-      --glass-bg: rgba(255,255,255,0.35);
-      --glass-border: rgba(255,255,255,0.6);
-      --shadow: 0 8px 32px rgba(13,13,26,0.12);
-      --shadow-hover: 0 20px 60px rgba(13,13,26,0.22);
+      --ink: #26221c;
+      --paper: #f7f1e3;
+      --cream: #fffdf6;
+      --burgundy: #671f30;
+      --burgundy-deep: #4a1420;
+      --gold: #b8913f;
+      --gold-light: #d8bc7a;
+      --main: #1f5c55;
+      --main-light: #2f7a70;
+      --teal: #1f5c55;
+      --teal-light: #2f7a70;
+      --line: rgba(184,145,63,0.35);
+      --shadow: 0 8px 28px rgba(74,20,32,0.12);
+      --shadow-hover: 0 18px 44px rgba(74,20,32,0.20);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     html { scroll-behavior: smooth; }
-
     body {
-      font-family: 'DM Sans', sans-serif;
+      font-family: 'DM Sans', 'Noto Sans TC', sans-serif;
       background: var(--paper);
       color: var(--ink);
       min-height: 100vh;
       overflow-x: hidden;
     }
-
     body.modal-open { overflow: hidden; }
 
-    /* ── ANIMATED BACKGROUND ── */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(201,149,58,0.13) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 80% at 90% 80%, rgba(26,122,110,0.12) 0%, transparent 55%),
-        radial-gradient(ellipse 70% 50% at 50% 50%, rgba(201,64,96,0.07) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* decorative grain */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-      pointer-events: none;
-      opacity: 0.4;
-      z-index: 0;
-    }
-
-    /* ── HEADER ── */
+    /* ── HEADER（縮小刊頭：酒紅識別錨） ── */
     header {
-      position: relative;
-      z-index: 10;
-      padding: 60px 40px 40px;
+      background: var(--cream);
+      border-top: 4px solid var(--burgundy);
+      border-bottom: 1px solid var(--line);
+      color: var(--burgundy-deep);
       text-align: center;
+      padding: 22px 20px 18px;
     }
-
-    .header-rule {
-      width: 60px;
-      height: 3px;
-      background: var(--gold);
-      margin: 0 auto 24px;
-      border-radius: 2px;
-    }
-
     .school-tag {
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.35em;
-      color: var(--gold);
-      text-transform: uppercase;
-      margin-bottom: 14px;
+      font-size: 11px; letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 6px;
     }
-
     h1 {
-      font-family: 'Playfair Display', serif;
-      font-size: clamp(52px, 9vw, 96px);
-      font-weight: 900;
-      line-height: 0.92;
-      color: var(--ink);
-      letter-spacing: -0.02em;
+      font-family: 'Playfair Display', 'Noto Serif TC', serif;
+      font-size: clamp(28px, 4.5vw, 42px);
+      font-weight: 900; line-height: 1.1; letter-spacing: 0.01em;
     }
+    h1 .zh { font-size: 0.62em; font-weight: 700; letter-spacing: 0.14em; margin-left: 0.35em; }
+    .header-sub { margin-top: 6px; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(38,34,28,0.55); }
 
-    h1 em {
-      font-style: italic;
-      color: var(--teal);
-    }
+    main { max-width: 1100px; margin: 0 auto; padding: 28px 32px 8px; }
+    .loading { text-align: center; padding: 64px 20px; color: rgba(38,34,28,0.55); font-size: 14px; letter-spacing: 0.08em; }
 
-    .header-sub {
-      margin-top: 18px;
-      font-size: 14px;
-      font-weight: 400;
-      color: rgba(13,13,26,0.5);
-      letter-spacing: 0.08em;
-    }
-
-    .header-divider {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      max-width: 480px;
-      margin: 32px auto 0;
-    }
-
-    .header-divider::before,
-    .header-divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold), transparent);
-    }
-
-    .header-divider span {
-      font-family: 'Playfair Display', serif;
-      font-size: 18px;
-      color: var(--gold);
-    }
-
-    /* ── STATUS BAR ── */
-    #status-bar {
-      position: relative;
-      z-index: 10;
-      text-align: center;
-      padding: 8px 20px;
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      color: rgba(13,13,26,0.4);
-      letter-spacing: 0.1em;
-    }
-
-    .status-dot {
-      display: inline-block;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--teal-light);
-      margin-right: 6px;
-      animation: pulse 2s ease-in-out infinite;
-      vertical-align: middle;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.8); }
-    }
-
-    /* ── ISSUES GRID ── */
-    #issues-grid {
-      position: relative;
-      z-index: 10;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
-      max-width: 1100px;
-      margin: 40px auto;
-      padding: 0 32px;
-    }
-
-    /* Year row label */
-    .year-label {
-      grid-column: 1 / -1;
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.3em;
-      color: rgba(13,13,26,0.35);
-      text-transform: uppercase;
-      padding: 8px 0 4px;
-      border-top: 1px solid rgba(13,13,26,0.1);
-      margin-top: 8px;
-    }
-
-    /* ── GLASS PANEL ── */
-    .issue-panel {
-      position: relative;
-      background: var(--glass-bg);
-      backdrop-filter: blur(18px) saturate(160%);
-      -webkit-backdrop-filter: blur(18px) saturate(160%);
-      border: 1px solid var(--glass-border);
-      border-radius: 20px;
-      padding: 28px 22px 24px;
+    /* ── FEATURED 最新一期 ── */
+    .featured {
+      display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      background: var(--cream);
+      border: 1px solid var(--gold);
+      outline: 1px solid var(--line); outline-offset: 5px;
+      border-radius: 10px; overflow: hidden;
+      box-shadow: var(--shadow);
       cursor: pointer;
-      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease, border-color 0.3s ease;
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      animation: panelIn 0.6s cubic-bezier(0.22,1,0.36,1) both;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
     }
-
-    .issue-panel::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: var(--accent, var(--gold));
-      border-radius: 20px 20px 0 0;
-      transition: height 0.3s ease;
+    .featured:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+    .featured:focus-visible, .issue-card:focus-visible { outline: 3px solid var(--main-light); outline-offset: 4px; }
+    .featured-cover { background: #ece2cc; min-height: 280px; }
+    .featured-cover img { width: 100%; height: 100%; max-height: 520px; object-fit: cover; object-position: top; display: block; }
+    .featured-body { padding: 34px 34px 30px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; }
+    .featured-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--burgundy); }
+    .featured-title { font-family: 'Playfair Display', 'Noto Serif TC', serif; font-size: clamp(30px, 4vw, 44px); font-weight: 900; line-height: 1.12; color: var(--burgundy-deep); }
+    .featured-title span { display: block; font-size: 0.5em; font-style: italic; font-weight: 700; color: var(--main); margin-top: 4px; }
+    .read-btn {
+      margin-top: 8px; border: none; cursor: pointer;
+      background: var(--main); color: #fff;
+      font: 700 15px/1 'DM Sans', 'Noto Sans TC', sans-serif; letter-spacing: 0.06em;
+      padding: 14px 30px; border-radius: 999px;
+      transition: background 0.2s ease, transform 0.2s ease;
     }
+    .read-btn:hover { background: var(--main-light); transform: translateY(-1px); }
 
-    .issue-panel:hover {
-      transform: translateY(-6px) scale(1.02);
-      box-shadow: var(--shadow-hover);
-      border-color: rgba(255,255,255,0.8);
-    }
-
-    .issue-panel:hover::before { height: 5px; }
-
-    .issue-panel:focus-visible {
-      outline: 3px solid color-mix(in srgb, var(--accent, var(--gold)) 75%, white);
-      outline-offset: 4px;
-    }
-
-    .issue-panel.unavailable {
-      opacity: 0.45;
-      cursor: default;
-      filter: grayscale(30%);
-    }
-
-    .issue-panel.unavailable:hover {
-      transform: none;
-      box-shadow: var(--shadow);
-    }
-
-    @keyframes panelIn {
-      from { opacity: 0; transform: translateY(24px) scale(0.96); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .panel-month-num {
-      font-family: 'Playfair Display', serif;
-      font-size: 48px;
-      font-weight: 900;
-      line-height: 1;
-      color: var(--accent, var(--gold));
-      opacity: 0.2;
-      position: absolute;
-      top: 14px; right: 18px;
-    }
-
-    .panel-year {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.25em;
-      color: rgba(13,13,26,0.4);
-      margin-bottom: 8px;
-    }
-
-    .panel-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--ink);
-      line-height: 1.2;
-      margin-bottom: 14px;
-    }
-
-    .panel-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-    }
-
+    /* ── 內容標籤 ── */
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
     .badge {
-      font-family: 'DM Mono', monospace;
-      font-size: 9px;
-      letter-spacing: 0.1em;
-      padding: 3px 8px;
-      border-radius: 20px;
-      font-weight: 500;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+      padding: 4px 11px; border-radius: 999px;
+      background: rgba(31,92,85,0.10); color: var(--main);
+      border: 1px solid rgba(31,92,85,0.30);
     }
 
-    .badge.available {
-      background: rgba(45,184,164,0.15);
-      color: var(--teal);
-      border: 1px solid rgba(45,184,164,0.3);
+    /* ── 往期卡片 ── */
+    .past-heading {
+      margin: 44px 0 18px; padding-top: 22px;
+      border-top: 1px solid var(--line);
+      font-family: 'Playfair Display', 'Noto Serif TC', serif;
+      font-size: 22px; font-weight: 700; color: var(--burgundy-deep);
     }
-
-    .badge.unavailable {
-      background: rgba(13,13,26,0.06);
-      color: rgba(13,13,26,0.3);
-      border: 1px solid rgba(13,13,26,0.1);
+    .past-heading span { font-size: 13px; font-style: italic; color: var(--main); margin-left: 8px; }
+    #issues-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .issue-card {
+      background: var(--cream);
+      border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+      cursor: pointer; box-shadow: 0 4px 16px rgba(74,20,32,0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      animation: panelIn 0.55s cubic-bezier(0.22,1,0.36,1) both;
     }
-
-    .panel-coming-soon {
-      position: absolute;
-      bottom: 16px; right: 16px;
-      font-family: 'DM Mono', monospace;
-      font-size: 9px;
-      letter-spacing: 0.15em;
-      color: rgba(13,13,26,0.3);
-    }
+    .issue-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); border-color: var(--gold); }
+    @keyframes panelIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    .card-cover { aspect-ratio: 4 / 3; background: #ece2cc; overflow: hidden; }
+    .card-cover img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+    .card-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+    .card-title { font-family: 'Playfair Display', 'Noto Serif TC', serif; font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .card-title span { color: var(--main); font-style: italic; }
 
     /* ── MODAL OVERLAY ── */
     #modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(13,13,26,0.6);
+      background: rgba(38,20,26,0.62);
       backdrop-filter: blur(8px);
       z-index: 100;
       display: flex;
@@ -337,7 +153,7 @@
       box-shadow: 0 40px 120px rgba(13,13,26,0.35);
       transform: scale(0.94) translateY(20px);
       transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
-      border: 1px solid rgba(255,255,255,0.8);
+      border: 1px solid var(--gold);
     }
 
     #modal-overlay.open #modal {
@@ -361,7 +177,7 @@
 
     .modal-title span {
       font-style: italic;
-      color: var(--teal);
+      color: var(--burgundy);
     }
 
     .modal-close {
@@ -402,7 +218,7 @@
     }
 
     .tab-btn.active {
-      background: var(--ink);
+      background: var(--main);
       color: white;
     }
 
@@ -667,33 +483,33 @@
 
     /* ── FOOTER ── */
     footer {
-      position: relative;
-      z-index: 10;
       text-align: center;
-      padding: 40px 20px;
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.2em;
-      color: rgba(13,13,26,0.3);
-      text-transform: uppercase;
+      padding: 34px 20px 38px;
+      font-size: 12px; letter-spacing: 0.18em;
+      color: rgba(38,34,28,0.55);
     }
-
     footer::before {
-      content: '';
-      display: block;
-      width: 80px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(13,13,26,0.2), transparent);
-      margin: 0 auto 20px;
+      content: ''; display: block; width: 80px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 16px;
     }
 
     /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
       #issues-grid { grid-template-columns: repeat(2, 1fr); }
+      .featured { grid-template-columns: 1fr; }
+      .featured-cover img { max-height: 420px; }
+      .featured-body { padding: 24px 24px 28px; }
     }
-
     @media (max-width: 600px) {
-      #issues-grid { grid-template-columns: 1fr 1fr; padding: 0 16px; gap: 12px; }
+      header { padding: 18px 14px 15px; }
+      main { padding: 20px 14px 4px; }
+      #issues-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .card-body { padding: 12px 13px 14px; gap: 8px; }
+      .card-title { font-size: 16px; }
+      .badge { font-size: 10px; padding: 3px 8px; }
+      .featured-cover { min-height: 0; }
+      .featured-cover img { max-height: 340px; }
       .images-grid { grid-template-columns: 1fr; }
       #modal-overlay { padding: 0; }
       #modal { width: 100%; height: 100dvh; max-height: none; border-radius: 0; }
@@ -701,7 +517,6 @@
       .tab-bar { padding: 10px 14px 0; overflow-x: auto; }
       .tab-content { padding: 14px 12px 24px; }
       .tab-btn { padding: 8px 14px; font-size: 12px; }
-      h1 { font-size: 44px; }
       .reading-tip { align-items: flex-start; }
       .reading-tip span:last-child { display: none; }
       .img-wrapper { border-radius: 9px; }
@@ -715,56 +530,25 @@
       .reader-zoom-label { width: 46px; }
       .reader-canvas { padding: 12px; }
     }
-
-    /* loading skeleton */
-    .skeleton {
-      background: linear-gradient(90deg, rgba(13,13,26,0.06) 25%, rgba(13,13,26,0.1) 50%, rgba(13,13,26,0.06) 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite;
-      border-radius: 8px;
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
 
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .scroll-hint {
-      position: relative;
-      z-index: 10;
-      text-align: center;
-      padding-bottom: 16px;
-      font-size: 11px;
-      font-family: 'DM Mono', monospace;
-      letter-spacing: 0.2em;
-      color: rgba(13,13,26,0.3);
-      animation: floatY 2.5s ease-in-out infinite;
-    }
-
-    @keyframes floatY {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(4px); }
-    }
   </style>
 </head>
 <body>
 
   <header>
-    <div class="header-rule"></div>
-    <p class="school-tag">ChungHsin School &nbsp;·&nbsp; Hsinchu</p>
-    <h1>CHHS <em>Monthly</em></h1>
-    <p class="header-sub">Student Newsletter &nbsp;·&nbsp; From 2026 on</p>
-    <div class="header-divider"><span>❧</span></div>
+    <p class="school-tag">忠信學校 · CHHS</p>
+    <h1>CHHS Monthly<span class="zh">忠信英文月刊</span></h1>
+    <p class="header-sub">Student Newsletter</p>
   </header>
 
-  <div id="status-bar">
-    <span class="status-dot"></span>
-    <span id="status-text">Checking for latest issues…</span>
-  </div>
-
-  <main id="issues-grid"></main>
-
-  <p class="scroll-hint">↓ &nbsp; click any issue to explore &nbsp; ↓</p>
+  <main>
+    <div id="featured"></div>
+    <div id="past"></div>
+  </main>
 
   <!-- MODAL -->
   <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -803,7 +587,7 @@
   </div>
 
   <footer>
-    CHHS Monthly &nbsp;·&nbsp; Chung Hua High School &nbsp;·&nbsp; Auto-synced via GitHub
+    CHHS Monthly &nbsp;·&nbsp; 忠信學校
   </footer>
 
 <script>
@@ -812,12 +596,6 @@ const BASE_URL = 'https://ducj-creator.github.io/events/chhsmonthly/';
 
 // The months published each school year (no Jan, Feb, Jul, Aug)
 const SCHOOL_MONTHS = [3, 4, 5, 6, 9, 10, 11, 12];
-
-// Accent colours per month position (cycles)
-const ACCENTS = [
-  '#c9953a', '#1a7a6e', '#c94060', '#1a5a9e',
-  '#7a4ac9', '#2d9a5e', '#b06020', '#4a8fd4'
-];
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let issueData = {};   // key: "YYYY-MM" → { images, html, video }
@@ -846,6 +624,8 @@ async function discoverIssues() {
   const checks = [];
   for (const year of years) {
     for (const month of SCHOOL_MONTHS) {
+      // 未來月份不探測：只查到目前年月為止
+      if (year === now.getFullYear() && month > now.getMonth() + 1) continue;
       const key = `${year}-${String(month).padStart(2,'0')}`;
       checks.push(key);
     }
@@ -870,76 +650,97 @@ async function discoverIssues() {
   return found;
 }
 
-// ─── BUILD GRID ───────────────────────────────────────────────────────────────
+// ─── BUILD PAGE：最新一期 featured + 往期卡片 ────────────────────────────────
 function monthName(num) {
   return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][num-1];
 }
+function monthFullName(num) {
+  return ['January','February','March','April','May','June','July','August','September','October','November','December'][num-1];
+}
+
+function badgesHtml(data) {
+  const tags = [];
+  if (data.hasImg1 || data.hasImg2) tags.push('Photos');
+  if (data.hasHtml) tags.push('Word Search');
+  if (data.hasVideo) tags.push('News Report');
+  return tags.length ? `<div class="badges">${tags.map(t => `<span class="badge">${t}</span>`).join('')}</div>` : '';
+}
+
+function coverImg(key, data, eager) {
+  if (!data.hasImg1 && !data.hasImg2) return '';
+  const src = `${BASE_URL}${key}-${data.hasImg1 ? 1 : 2}.png`;
+  return `<img src="${src}" alt="${key} 封面" loading="${eager ? 'eager' : 'lazy'}" />`;
+}
+
+function makeOpenable(el, key, data) {
+  const [year, month] = key.split('-');
+  el.setAttribute('role', 'button');
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('aria-label', `開啟 ${monthFullName(parseInt(month))} ${year} 月刊`);
+  el.addEventListener('click', () => openModal(key, data));
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openModal(key, data); }
+  });
+}
 
 function buildGrid(discovered) {
-  const grid = document.getElementById('issues-grid');
-  grid.innerHTML = '';
+  const featuredBox = document.getElementById('featured');
+  const pastBox = document.getElementById('past');
+  featuredBox.innerHTML = '';
+  pastBox.innerHTML = '';
 
-  // Group by year
-  const byYear = {};
-  for (const key of Object.keys(discovered)) {
-    const [yr] = key.split('-');
-    (byYear[yr] = byYear[yr] || []).push(key);
+  const keys = Object.keys(discovered).sort().reverse(); // 新到舊
+  if (!keys.length) {
+    featuredBox.innerHTML = '<p class="loading">目前尚無已出版期數。</p>';
+    return;
   }
 
-  let accentIdx = 0;
-  const years = Object.keys(byYear).sort((a,b) => b-a);
+  // 最新一期 featured 大卡
+  const latestKey = keys[0];
+  const latest = discovered[latestKey];
+  const [ly, lm] = latestKey.split('-');
+  const featured = document.createElement('section');
+  featured.className = 'featured';
+  featured.innerHTML = `
+    <div class="featured-cover">${coverImg(latestKey, latest, true)}</div>
+    <div class="featured-body">
+      <p class="featured-eyebrow">最新一期 · Latest Issue</p>
+      <h2 class="featured-title">${monthFullName(parseInt(lm))} ${ly}<span>${monthName(parseInt(lm))} Issue</span></h2>
+      ${badgesHtml(latest)}
+      <button class="read-btn" type="button">閱讀本期</button>
+    </div>`;
+  makeOpenable(featured, latestKey, latest);
+  featuredBox.appendChild(featured);
 
-  for (const year of years) {
-    // Year label
-    const label = document.createElement('div');
-    label.className = 'year-label';
-    label.textContent = year;
-    grid.appendChild(label);
-
-    // All 8 slots for the year
-    for (const month of SCHOOL_MONTHS) {
-      const key = `${year}-${String(month).padStart(2,'0')}`;
-      const data = discovered[key];
-      const accent = ACCENTS[accentIdx % ACCENTS.length];
-      accentIdx++;
-
-      const panel = document.createElement('div');
-      panel.className = 'issue-panel' + (data ? '' : ' unavailable');
-      panel.style.setProperty('--accent', accent);
-      panel.style.animationDelay = `${accentIdx * 0.06}s`;
-
-      panel.innerHTML = `
-        <div class="panel-month-num">${String(month).padStart(2,'0')}</div>
-        <div class="panel-year">${year}</div>
-        <div class="panel-title">${monthName(month)}<br>Issue</div>
-        <div class="panel-badges">
-          <span class="badge ${data?.hasImg1 || data?.hasImg2 ? 'available' : 'unavailable'}">Photos</span>
-          <span class="badge ${data?.hasHtml ? 'available' : 'unavailable'}">Word Search</span>
-          <span class="badge ${data?.hasVideo ? 'available' : 'unavailable'}">News Report</span>
-        </div>
-        ${!data ? '<div class="panel-coming-soon">coming soon</div>' : ''}
-      `;
-
-      if (data) {
-        panel.setAttribute('role', 'button');
-        panel.setAttribute('tabindex', '0');
-        panel.setAttribute('aria-label', `Open ${monthName(month)} ${year} issue`);
-        panel.addEventListener('click', () => openModal(key, data, accent));
-        panel.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            openModal(key, data, accent);
-          }
-        });
-      }
-
-      grid.appendChild(panel);
-    }
-  }
+  // 其他已出版期數
+  const pastKeys = keys.slice(1);
+  if (!pastKeys.length) return;
+  const heading = document.createElement('h2');
+  heading.className = 'past-heading';
+  heading.innerHTML = '往期月刊<span>Past Issues</span>';
+  pastBox.appendChild(heading);
+  const grid = document.createElement('div');
+  grid.id = 'issues-grid';
+  pastKeys.forEach((key, i) => {
+    const data = discovered[key];
+    const [year, month] = key.split('-');
+    const card = document.createElement('article');
+    card.className = 'issue-card';
+    card.style.animationDelay = `${i * 0.06}s`;
+    card.innerHTML = `
+      <div class="card-cover">${coverImg(key, data, false)}</div>
+      <div class="card-body">
+        <h3 class="card-title">${monthFullName(parseInt(month))} ${year} <span>Issue</span></h3>
+        ${badgesHtml(data)}
+      </div>`;
+    makeOpenable(card, key, data);
+    grid.appendChild(card);
+  });
+  pastBox.appendChild(grid);
 }
 
 // ─── MODAL ────────────────────────────────────────────────────────────────────
-function openModal(key, data, accent) {
+function openModal(key, data) {
   lastFocusedElement = document.activeElement;
   currentIssue = key;
   const [year, month] = key.split('-');
@@ -947,7 +748,7 @@ function openModal(key, data, accent) {
   document.getElementById('modal-title').innerHTML =
     `<span>${monthName(parseInt(month))} ${year}</span> Issue`;
 
-  buildTabs(key, data, accent);
+  buildTabs(key, data);
 
   document.getElementById('modal-overlay').classList.add('open');
   document.body.classList.add('modal-open');
@@ -966,7 +767,7 @@ function closeModal() {
   if (lastFocusedElement?.focus) lastFocusedElement.focus();
 }
 
-function buildTabs(key, data, accent) {
+function buildTabs(key, data) {
   const bar = document.getElementById('tab-bar');
   const content = document.getElementById('tab-content');
 
@@ -1144,16 +945,12 @@ document.addEventListener('keydown', e => {
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
 (async () => {
-  const statusText = document.getElementById('status-text');
-  statusText.textContent = 'Syncing with GitHub…';
-
+  const featuredBox = document.getElementById('featured');
+  featuredBox.innerHTML = '<p class="loading">載入月刊中…</p>';
   try {
     const discovered = await discoverIssues();
-    const count = Object.keys(discovered).length;
     buildGrid(discovered);
-    statusText.textContent = `${count} issue${count!==1?'s':''} available · last checked ${new Date().toLocaleTimeString()}`;
   } catch (err) {
-    statusText.textContent = 'Could not reach GitHub — showing cached layout';
     // Fallback: show known issues
     buildGrid({
       '2026-03': { hasImg1:true, hasImg2:true, hasHtml:true,  hasVideo:false },
